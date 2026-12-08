@@ -98,7 +98,7 @@ API's own description, so a call the API does not offer fails to compile.
 1. In `backend/api`, write the description out:
 
    ```bash
-   uv run python -c "import json; from app.main import create_app; print(json.dumps(create_app().openapi(), indent=2))" > ../../web/openapi.json
+   DATABASE_URL=postgresql+asyncpg://unused/unused uv run python -c "import json; from app.main import create_app; print(json.dumps(create_app().openapi(), indent=2))" > ../../web/openapi.json
    ```
 
 2. Here:
