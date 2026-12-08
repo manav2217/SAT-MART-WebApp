@@ -1,0 +1,101 @@
+import { useState, type SyntheticEvent } from 'react'
+import { useAuth } from '../auth/context'
+import { Button, Card, TextField } from '../ui/kit'
+
+export function Login() {
+  const { auth } = useAuth()
+  const local = auth.kind === 'local'
+  const [creating, setCreating] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+
+  async function submit(event: SyntheticEvent) {
+    event.preventDefault()
+    setBusy(true)
+    setError(null)
+    setNote(null)
+    try {
+      if (creating) {
+        const mustConfirm = await auth.signUp(email.trim(), password)
+        if (mustConfirm) {
+          setNote('Check your email and open the link we sent, then sign in here.')
+          setCreating(false)
+        }
+      } else {
+        await auth.signIn(email.trim(), password)
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not sign in.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="flex min-h-dvh items-center justify-center p-4">
+      <Card className="w-full max-w-sm p-6">
+        <img src="/brand/lockup_vertical.png" alt="SAT MART" className="mx-auto h-44" />
+        <h1 className="mt-2 text-center text-lg font-bold">Store dashboard</h1>
+        <form onSubmit={submit} className="mt-6 space-y-3">
+          {!local && (
+            <TextField
+              label="Email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          )}
+          <TextField
+            label={local ? 'Development token' : 'Password'}
+            type="password"
+            autoComplete={creating ? 'new-password' : 'current-password'}
+            required
+            minLength={local ? undefined : 8}
+            hint={
+              local
+                ? 'From `npm run dev:token -- <user>`. Local development only.'
+                : creating
+                  ? 'At least 8 characters.'
+                  : undefined
+            }
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          {error && (
+            <p role="alert" className="text-sm text-danger">
+              {error}
+            </p>
+          )}
+          {note && (
+            <p role="status" className="rounded-lg bg-mint px-3 py-2 text-sm text-evergreen">
+              {note}
+            </p>
+          )}
+          <Button type="submit" variant="primary" busy={busy} className="w-full">
+            {creating ? 'Create login' : 'Sign in'}
+          </Button>
+        </form>
+        {!local && (
+          <p className="mt-4 text-center text-sm text-muted">
+            {creating ? 'Already have a login?' : 'Invited to a store?'}{' '}
+            <button
+              type="button"
+              className="font-semibold text-teal hover:underline"
+              onClick={() => {
+                setCreating(!creating)
+                setError(null)
+              }}
+            >
+              {creating ? 'Sign in' : 'Create your login'}
+            </button>
+          </p>
+        )}
+      </Card>
+    </main>
+  )
+}

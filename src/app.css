@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/HankenGrotesk-400.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/HankenGrotesk-500.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/HankenGrotesk-600.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/HankenGrotesk-700.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/BricolageGrotesque-700.ttf') format('truetype');
+}
+
+/* The same palette as the customer app ("Kirana Modern"). */
+@theme {
+  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Hanken Grotesk', ui-sans-serif, sans-serif;
+  --color-evergreen: #064e3b;
+  --color-teal: #0f766e;
+  --color-turmeric: #f59e0b;
+  --color-sprout: #10b981;
+  --color-pearl: #f8fafc;
+  --color-mint: #f0fdf4;
+  --color-mint-border: #a7f3d0;
+  --color-ink: #1f2937;
+  --color-muted: #6b7280;
+  --color-faint: #9ca3af;
+  --color-line: #e2e8f0;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-pearl font-sans text-ink antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-display text-evergreen;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal;
+  }
+  dialog::backdrop {
+    background: rgb(15 23 42 / 0.45);
+  }
+}

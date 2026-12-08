@@ -1,0 +1,132 @@
+# SAT MART web dashboard
+
+The dashboard shop staff use in a browser: orders, deliveries, items, categories,
+banners, staff, sync and store settings. It talks only to the SAT MART API
+(the `backend` repository); it has no database access of its own.
+
+React 19, TypeScript, Vite, Tailwind, TanStack Query and Router. Sign-in is
+Supabase Auth in production.
+
+## Run it locally
+
+You need Node 22 (`nvm use`) and Docker.
+
+1. Start the API, in the `backend` repository:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+2. Create a shop to work with (once). Note the `store_id` it prints:
+
+   ```bash
+   docker compose exec api python -m app.cli create-tenant --name "Demo Mart" --slug demo --owner-subject owner-1
+   ```
+
+3. Start the dashboard, in this repository:
+
+   ```bash
+   npm install
+   ```
+
+   ```bash
+   VITE_AUTH_MODE=local npm run dev
+   ```
+
+4. Make a sign-in token for the owner and paste it into the sign-in page at
+   <http://localhost:5173>:
+
+   ```bash
+   npm run dev:token -- owner-1
+   ```
+
+`VITE_AUTH_MODE=local` replaces Supabase sign-in with that pasted token, so no
+Supabase project is needed for development. It works only against the local API
+(the token is signed with the secret in `backend/docker-compose.yml`) and a
+production build refuses to start with it.
+
+To sign in as someone else, invite their email on the Staff page, then
+`npm run dev:token -- <any-name> <that-email>`.
+
+## Settings
+
+Read at build time. Set them in the shell or the host's build settings.
+
+| Variable                        | Needed        | What it is                                                                                                                                      |
+| ------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_URL`                  | in production | Address of the API, e.g. `https://api.example.in`. Empty in development: the dev server passes `/v1` and `/media` on to `http://localhost:8000` |
+| `VITE_SUPABASE_URL`             | in production | The Supabase project's address                                                                                                                  |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | in production | The project's publishable (anon) key. Public by design; never the service key                                                                   |
+| `VITE_AUTH_MODE`                | no            | `supabase` (default) or `local` (development only)                                                                                              |
+| `VITE_APP_VERSION`              | no            | Shown nowhere yet; sent with error reports later                                                                                                |
+| `LOCAL_API_URL`                 | no            | Where the dev server finds the local API. Default `http://localhost:8000`                                                                       |
+
+In production the API must also be told to accept calls from the dashboard's
+address: set `CORS_ORIGINS` on the API (see the backend README).
+
+## Checks
+
+```bash
+npm run lint
+```
+
+```bash
+npm run typecheck
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run e2e
+```
+
+- `npm test` - unit tests (Vitest): money and time formatting, order rules, roles, the API client.
+- `npm run e2e` - browser tests (Playwright) that click through every screen
+  against the real local API. The API must be running (`docker compose up` in
+  `backend`); each run creates its own shops, named `e2e-…`, in the local
+  database. First time only: `npx playwright install chromium`.
+
+CI runs everything except the browser tests.
+
+## When the API changes
+
+The dashboard's types for every request and response are generated from the
+API's own description, so a call the API does not offer fails to compile.
+
+1. In `backend/api`, write the description out:
+
+   ```bash
+   uv run python -c "import json; from app.main import create_app; print(json.dumps(create_app().openapi(), indent=2))" > ../../web/openapi.json
+   ```
+
+2. Here:
+
+   ```bash
+   npm run api:types
+   ```
+
+3. Fix what no longer compiles.
+
+## Layout
+
+```
+src/
+  api/       client.ts (the one way to call the API), schema.d.ts (generated)
+  auth/      sign-in behind one interface: supabase.ts, local.ts
+  app/       router, the shell (menu, store switcher), current store
+  screens/   one file per page
+  lib/       formatting, order rules, roles - no React
+  ui/        the few shared building blocks
+e2e/         browser tests
+```
+
+Roles decide what the menu shows (`src/lib/roles.ts`), but only to hide what
+would be refused: the API checks every request itself.
+
+## Not here yet
+
+- Browser push notifications. The bell and the "new order" message work by
+  asking the API every 20 seconds while the dashboard is open.
+- Hosting and a deploy workflow.

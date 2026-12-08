@@ -1,0 +1,7663 @@
+{
+ "components": {
+  "schemas": {
+   "AcceptedInvitation": {
+    "properties": {
+     "role": {
+      "$ref": "#/components/schemas/Role"
+     },
+     "store_id": {
+      "format": "uuid",
+      "title": "Store Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "store_id",
+     "role"
+    ],
+    "title": "AcceptedInvitation",
+    "type": "object"
+   },
+   "Actor": {
+    "enum": [
+     "customer",
+     "staff",
+     "system"
+    ],
+    "title": "Actor",
+    "type": "string"
+   },
+   "AddressCreate": {
+    "properties": {
+     "city": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "City",
+      "type": "string"
+     },
+     "is_default": {
+      "default": false,
+      "title": "Is Default",
+      "type": "boolean"
+     },
+     "label": {
+      "default": "Home",
+      "maxLength": 50,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+     },
+     "landmark": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Landmark"
+     },
+     "line1": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Line1",
+      "type": "string"
+     },
+     "line2": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line2"
+     },
+     "phone": {
+      "pattern": "^\\+?[0-9]{10,15}$",
+      "title": "Phone",
+      "type": "string"
+     },
+     "pincode": {
+      "pattern": "^[0-9]{6}$",
+      "title": "Pincode",
+      "type": "string"
+     },
+     "recipient_name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Recipient Name",
+      "type": "string"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     }
+    },
+    "required": [
+     "recipient_name",
+     "phone",
+     "line1",
+     "city",
+     "pincode"
+    ],
+    "title": "AddressCreate",
+    "type": "object"
+   },
+   "AddressOut": {
+    "properties": {
+     "city": {
+      "title": "City",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "is_default": {
+      "title": "Is Default",
+      "type": "boolean"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "landmark": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Landmark"
+     },
+     "line1": {
+      "title": "Line1",
+      "type": "string"
+     },
+     "line2": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line2"
+     },
+     "phone": {
+      "title": "Phone",
+      "type": "string"
+     },
+     "pincode": {
+      "title": "Pincode",
+      "type": "string"
+     },
+     "recipient_name": {
+      "title": "Recipient Name",
+      "type": "string"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "recipient_name",
+     "phone",
+     "line1",
+     "line2",
+     "landmark",
+     "city",
+     "state",
+     "pincode",
+     "is_default"
+    ],
+    "title": "AddressOut",
+    "type": "object"
+   },
+   "AddressPatch": {
+    "description": "Only the fields that are sent are changed.",
+    "properties": {
+     "city": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "City"
+     },
+     "is_default": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Default"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "maxLength": 50,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "landmark": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Landmark"
+     },
+     "line1": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line1"
+     },
+     "line2": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line2"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "pattern": "^\\+?[0-9]{10,15}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "pincode": {
+      "anyOf": [
+       {
+        "pattern": "^[0-9]{6}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pincode"
+     },
+     "recipient_name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recipient Name"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     }
+    },
+    "title": "AddressPatch",
+    "type": "object"
+   },
+   "AdminBanner": {
+    "properties": {
+     "category_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "image_path": {
+      "title": "Image Path",
+      "type": "string"
+     },
+     "image_url": {
+      "title": "Image Url",
+      "type": "string"
+     },
+     "is_active": {
+      "title": "Is Active",
+      "type": "boolean"
+     },
+     "sort_order": {
+      "title": "Sort Order",
+      "type": "integer"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "image_path",
+     "image_url",
+     "category_id",
+     "sort_order",
+     "is_active"
+    ],
+    "title": "AdminBanner",
+    "type": "object"
+   },
+   "AdminCategory": {
+    "properties": {
+     "external_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Id"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "image_path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Path"
+     },
+     "image_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Url"
+     },
+     "is_active": {
+      "title": "Is Active",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "sort_order": {
+      "title": "Sort Order",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "external_id",
+     "name",
+     "image_path",
+     "image_url",
+     "sort_order",
+     "is_active"
+    ],
+    "title": "AdminCategory",
+    "type": "object"
+   },
+   "AdminItem": {
+    "properties": {
+     "barcode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barcode"
+     },
+     "brand": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand"
+     },
+     "category_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "discontinued": {
+      "title": "Discontinued",
+      "type": "boolean"
+     },
+     "external_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Id"
+     },
+     "gst_rate": {
+      "title": "Gst Rate",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "image_path": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Path"
+     },
+     "image_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Url"
+     },
+     "is_active": {
+      "title": "Is Active",
+      "type": "boolean"
+     },
+     "is_featured": {
+      "title": "Is Featured",
+      "type": "boolean"
+     },
+     "mrp_paise": {
+      "title": "Mrp Paise",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "price_paise": {
+      "title": "Price Paise",
+      "type": "integer"
+     },
+     "source": {
+      "$ref": "#/components/schemas/ItemSource"
+     },
+     "stock": {
+      "title": "Stock",
+      "type": "string"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "required": [
+     "id",
+     "external_id",
+     "source",
+     "name",
+     "description",
+     "category_id",
+     "brand",
+     "unit",
+     "barcode",
+     "mrp_paise",
+     "price_paise",
+     "stock",
+     "gst_rate",
+     "image_path",
+     "image_url",
+     "is_active",
+     "is_featured",
+     "discontinued"
+    ],
+    "title": "AdminItem",
+    "type": "object"
+   },
+   "AgentIdentity": {
+    "properties": {
+     "store_id": {
+      "format": "uuid",
+      "title": "Store Id",
+      "type": "string"
+     },
+     "store_name": {
+      "title": "Store Name",
+      "type": "string"
+     },
+     "tenant_id": {
+      "format": "uuid",
+      "title": "Tenant Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tenant_id",
+     "store_id",
+     "store_name"
+    ],
+    "title": "AgentIdentity",
+    "type": "object"
+   },
+   "AgentKeyCreate": {
+    "properties": {
+     "name": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "AgentKeyCreate",
+    "type": "object"
+   },
+   "AgentKeyCreated": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "last_used_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Used At"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "prefix": {
+      "title": "Prefix",
+      "type": "string"
+     },
+     "revoked_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revoked At"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "prefix",
+     "created_at",
+     "last_used_at",
+     "revoked_at",
+     "key"
+    ],
+    "title": "AgentKeyCreated",
+    "type": "object"
+   },
+   "AgentKeyOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "last_used_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Used At"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "prefix": {
+      "title": "Prefix",
+      "type": "string"
+     },
+     "revoked_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revoked At"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "prefix",
+     "created_at",
+     "last_used_at",
+     "revoked_at"
+    ],
+    "title": "AgentKeyOut",
+    "type": "object"
+   },
+   "AppErrorIn": {
+    "properties": {
+     "app": {
+      "$ref": "#/components/schemas/DeviceApp"
+     },
+     "app_version": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "App Version"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "message": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     },
+     "platform": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Platform"
+     },
+     "store_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Store Id"
+     }
+    },
+    "required": [
+     "app",
+     "message"
+    ],
+    "title": "AppErrorIn",
+    "type": "object"
+   },
+   "AppErrorOut": {
+    "properties": {
+     "app": {
+      "$ref": "#/components/schemas/DeviceApp"
+     },
+     "app_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "App Version"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "platform": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Platform"
+     },
+     "user_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     }
+    },
+    "required": [
+     "id",
+     "created_at",
+     "user_id",
+     "app",
+     "platform",
+     "app_version",
+     "location",
+     "message"
+    ],
+    "title": "AppErrorOut",
+    "type": "object"
+   },
+   "BannerCreate": {
+    "properties": {
+     "category_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "image_path": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Image Path",
+      "type": "string"
+     },
+     "is_active": {
+      "default": true,
+      "title": "Is Active",
+      "type": "boolean"
+     },
+     "sort_order": {
+      "default": 0,
+      "maximum": 100000.0,
+      "minimum": -100000.0,
+      "title": "Sort Order",
+      "type": "integer"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "required": [
+     "image_path"
+    ],
+    "title": "BannerCreate",
+    "type": "object"
+   },
+   "BannerOut": {
+    "properties": {
+     "category_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "image_url": {
+      "title": "Image Url",
+      "type": "string"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "image_url",
+     "category_id"
+    ],
+    "title": "BannerOut",
+    "type": "object"
+   },
+   "BannerPatch": {
+    "properties": {
+     "category_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "image_path": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Path"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     },
+     "sort_order": {
+      "anyOf": [
+       {
+        "maximum": 100000.0,
+        "minimum": -100000.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sort Order"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "title": "BannerPatch",
+    "type": "object"
+   },
+   "CartLine": {
+    "properties": {
+     "item_id": {
+      "format": "uuid",
+      "title": "Item Id",
+      "type": "string"
+     },
+     "qty": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Qty"
+     }
+    },
+    "required": [
+     "item_id",
+     "qty"
+    ],
+    "title": "CartLine",
+    "type": "object"
+   },
+   "CategoryCreate": {
+    "properties": {
+     "image_path": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Path"
+     },
+     "is_active": {
+      "default": true,
+      "title": "Is Active",
+      "type": "boolean"
+     },
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "sort_order": {
+      "default": 0,
+      "maximum": 100000.0,
+      "minimum": -100000.0,
+      "title": "Sort Order",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "CategoryCreate",
+    "type": "object"
+   },
+   "CategoryOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "image_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Url"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "sort_order": {
+      "title": "Sort Order",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "image_url",
+     "sort_order"
+    ],
+    "title": "CategoryOut",
+    "type": "object"
+   },
+   "CategoryPatch": {
+    "properties": {
+     "image_path": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Path"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "sort_order": {
+      "anyOf": [
+       {
+        "maximum": 100000.0,
+        "minimum": -100000.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sort Order"
+     }
+    },
+    "title": "CategoryPatch",
+    "type": "object"
+   },
+   "CheckoutOut": {
+    "description": "Pass these to the Razorpay checkout in the app.",
+    "properties": {
+     "amount_paise": {
+      "title": "Amount Paise",
+      "type": "integer"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "key_id": {
+      "title": "Key Id",
+      "type": "string"
+     },
+     "prefill_contact": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prefill Contact"
+     },
+     "prefill_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prefill Email"
+     },
+     "provider": {
+      "default": "razorpay",
+      "title": "Provider",
+      "type": "string"
+     },
+     "provider_order_id": {
+      "title": "Provider Order Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key_id",
+     "provider_order_id",
+     "amount_paise",
+     "currency",
+     "prefill_contact",
+     "prefill_email"
+    ],
+    "title": "CheckoutOut",
+    "type": "object"
+   },
+   "CompleteRun": {
+    "properties": {
+     "discontinue_missing": {
+      "default": true,
+      "title": "Discontinue Missing",
+      "type": "boolean"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     }
+    },
+    "title": "CompleteRun",
+    "type": "object"
+   },
+   "DayTotal": {
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "orders": {
+      "title": "Orders",
+      "type": "integer"
+     },
+     "revenue_paise": {
+      "title": "Revenue Paise",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "day",
+     "orders",
+     "revenue_paise"
+    ],
+    "title": "DayTotal",
+    "type": "object"
+   },
+   "DeliveryAction": {
+    "enum": [
+     "out_for_delivery",
+     "delivered",
+     "cash_received"
+    ],
+    "title": "DeliveryAction",
+    "type": "string"
+   },
+   "DeliveryActionIn": {
+    "properties": {
+     "action": {
+      "$ref": "#/components/schemas/DeliveryAction"
+     }
+    },
+    "required": [
+     "action"
+    ],
+    "title": "DeliveryActionIn",
+    "type": "object"
+   },
+   "DeviceApp": {
+    "enum": [
+     "customer",
+     "dashboard"
+    ],
+    "title": "DeviceApp",
+    "type": "string"
+   },
+   "DeviceIn": {
+    "properties": {
+     "app": {
+      "$ref": "#/components/schemas/DeviceApp"
+     },
+     "platform": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Platform"
+     },
+     "token": {
+      "maxLength": 512,
+      "minLength": 20,
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token",
+     "app"
+    ],
+    "title": "DeviceIn",
+    "type": "object"
+   },
+   "DeviceOut": {
+    "properties": {
+     "token": {
+      "maxLength": 512,
+      "minLength": 20,
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token"
+    ],
+    "title": "DeviceOut",
+    "type": "object"
+   },
+   "FailRun": {
+    "properties": {
+     "message": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     }
+    },
+    "required": [
+     "message"
+    ],
+    "title": "FailRun",
+    "type": "object"
+   },
+   "Fulfillment": {
+    "enum": [
+     "delivery",
+     "pickup"
+    ],
+    "title": "Fulfillment",
+    "type": "string"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Health": {
+    "properties": {
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "version"
+    ],
+    "title": "Health",
+    "type": "object"
+   },
+   "IngestBatch": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/IngestItem"
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "IngestBatch",
+    "type": "object"
+   },
+   "IngestItem": {
+    "description": "One item from the billing software. Leave a field out if the source does not have it.",
+    "properties": {
+     "barcode": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barcode"
+     },
+     "brand": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "external_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "External Id",
+      "type": "string"
+     },
+     "gst_rate": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Rate"
+     },
+     "mrp_paise": {
+      "anyOf": [
+       {
+        "maximum": 9999999999.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mrp Paise"
+     },
+     "name": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "price_paise": {
+      "anyOf": [
+       {
+        "maximum": 9999999999.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Paise"
+     },
+     "stock": {
+      "anyOf": [
+       {
+        "exclusiveMaximum": 1000000000.0,
+        "exclusiveMinimum": -1000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stock"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "maxLength": 50,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "required": [
+     "external_id",
+     "name"
+    ],
+    "title": "IngestItem",
+    "type": "object"
+   },
+   "IngestResult": {
+    "properties": {
+     "created": {
+      "title": "Created",
+      "type": "integer"
+     },
+     "upserted": {
+      "title": "Upserted",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "upserted",
+     "created"
+    ],
+    "title": "IngestResult",
+    "type": "object"
+   },
+   "InvitationIn": {
+    "properties": {
+     "email": {
+      "maxLength": 320,
+      "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      "title": "Email",
+      "type": "string"
+     },
+     "role": {
+      "$ref": "#/components/schemas/Role"
+     }
+    },
+    "required": [
+     "email",
+     "role"
+    ],
+    "title": "InvitationIn",
+    "type": "object"
+   },
+   "InvitationOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "role": {
+      "$ref": "#/components/schemas/Role"
+     }
+    },
+    "required": [
+     "id",
+     "email",
+     "role",
+     "expires_at",
+     "created_at"
+    ],
+    "title": "InvitationOut",
+    "type": "object"
+   },
+   "ItemCreate": {
+    "properties": {
+     "barcode": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barcode"
+     },
+     "brand": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand"
+     },
+     "category_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 5000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "gst_rate": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Gst Rate"
+     },
+     "image_path": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Path"
+     },
+     "is_active": {
+      "default": true,
+      "title": "Is Active",
+      "type": "boolean"
+     },
+     "is_featured": {
+      "default": false,
+      "title": "Is Featured",
+      "type": "boolean"
+     },
+     "mrp_paise": {
+      "default": 0,
+      "maximum": 9999999999.0,
+      "minimum": 0.0,
+      "title": "Mrp Paise",
+      "type": "integer"
+     },
+     "name": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "price_paise": {
+      "maximum": 9999999999.0,
+      "minimum": 0.0,
+      "title": "Price Paise",
+      "type": "integer"
+     },
+     "stock": {
+      "anyOf": [
+       {
+        "exclusiveMaximum": 1000000000.0,
+        "exclusiveMinimum": -1000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "default": "0",
+      "title": "Stock"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "maxLength": 50,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "required": [
+     "name",
+     "price_paise"
+    ],
+    "title": "ItemCreate",
+    "type": "object"
+   },
+   "ItemOut": {
+    "properties": {
+     "barcode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barcode"
+     },
+     "brand": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand"
+     },
+     "category_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "image_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Url"
+     },
+     "in_stock": {
+      "title": "In Stock",
+      "type": "boolean"
+     },
+     "is_featured": {
+      "title": "Is Featured",
+      "type": "boolean"
+     },
+     "mrp_paise": {
+      "title": "Mrp Paise",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "price_paise": {
+      "title": "Price Paise",
+      "type": "integer"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "description",
+     "category_id",
+     "brand",
+     "unit",
+     "barcode",
+     "mrp_paise",
+     "price_paise",
+     "in_stock",
+     "is_featured",
+     "image_url"
+    ],
+    "title": "ItemOut",
+    "type": "object"
+   },
+   "ItemPatch": {
+    "properties": {
+     "barcode": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barcode"
+     },
+     "brand": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand"
+     },
+     "category_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 5000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "gst_rate": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Rate"
+     },
+     "image_path": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Path"
+     },
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     },
+     "is_featured": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Featured"
+     },
+     "mrp_paise": {
+      "anyOf": [
+       {
+        "maximum": 9999999999.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mrp Paise"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "price_paise": {
+      "anyOf": [
+       {
+        "maximum": 9999999999.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Paise"
+     },
+     "stock": {
+      "anyOf": [
+       {
+        "exclusiveMaximum": 1000000000.0,
+        "exclusiveMinimum": -1000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stock"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "maxLength": 50,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "title": "ItemPatch",
+    "type": "object"
+   },
+   "ItemSource": {
+    "enum": [
+     "sync",
+     "manual"
+    ],
+    "title": "ItemSource",
+    "type": "string"
+   },
+   "MarkRead": {
+    "properties": {
+     "ids": {
+      "anyOf": [
+       {
+        "items": {
+         "format": "uuid",
+         "type": "string"
+        },
+        "maxItems": 200,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ids"
+     }
+    },
+    "title": "MarkRead",
+    "type": "object"
+   },
+   "Me": {
+    "properties": {
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "full_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Full Name"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     }
+    },
+    "required": [
+     "id",
+     "phone",
+     "email",
+     "full_name"
+    ],
+    "title": "Me",
+    "type": "object"
+   },
+   "MePatch": {
+    "description": "Phone and email belong to the login and are changed there, not here.",
+    "properties": {
+     "full_name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Full Name"
+     }
+    },
+    "required": [
+     "full_name"
+    ],
+    "title": "MePatch",
+    "type": "object"
+   },
+   "Member": {
+    "properties": {
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "full_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Full Name"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "role": {
+      "$ref": "#/components/schemas/Role"
+     },
+     "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "full_name",
+     "email",
+     "phone",
+     "role"
+    ],
+    "title": "Member",
+    "type": "object"
+   },
+   "MemberOut": {
+    "properties": {
+     "role": {
+      "$ref": "#/components/schemas/Role"
+     },
+     "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "role"
+    ],
+    "title": "MemberOut",
+    "type": "object"
+   },
+   "MyInvitation": {
+    "properties": {
+     "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "role": {
+      "$ref": "#/components/schemas/Role"
+     },
+     "store_id": {
+      "format": "uuid",
+      "title": "Store Id",
+      "type": "string"
+     },
+     "store_name": {
+      "title": "Store Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "store_id",
+     "store_name",
+     "role",
+     "expires_at"
+    ],
+    "title": "MyInvitation",
+    "type": "object"
+   },
+   "MyMembership": {
+    "properties": {
+     "role": {
+      "$ref": "#/components/schemas/Role"
+     },
+     "store_id": {
+      "format": "uuid",
+      "title": "Store Id",
+      "type": "string"
+     },
+     "store_name": {
+      "title": "Store Name",
+      "type": "string"
+     },
+     "store_slug": {
+      "title": "Store Slug",
+      "type": "string"
+     },
+     "tenant_id": {
+      "format": "uuid",
+      "title": "Tenant Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tenant_id",
+     "store_id",
+     "store_name",
+     "store_slug",
+     "role"
+    ],
+    "title": "MyMembership",
+    "type": "object"
+   },
+   "OrderCreate": {
+    "description": "What the customer wants. Prices are never sent; the server uses its own.",
+    "properties": {
+     "address_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address Id"
+     },
+     "expected_total_paise": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Total Paise"
+     },
+     "fulfillment": {
+      "$ref": "#/components/schemas/Fulfillment"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CartLine"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "payment_method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     }
+    },
+    "required": [
+     "items",
+     "fulfillment",
+     "payment_method"
+    ],
+    "title": "OrderCreate",
+    "type": "object"
+   },
+   "OrderEventOut": {
+    "properties": {
+     "actor": {
+      "$ref": "#/components/schemas/Actor"
+     },
+     "actor_user_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actor User Id"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "from_status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/OrderStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "to_status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     }
+    },
+    "required": [
+     "from_status",
+     "to_status",
+     "actor",
+     "actor_user_id",
+     "note",
+     "created_at"
+    ],
+    "title": "OrderEventOut",
+    "type": "object"
+   },
+   "OrderLineOut": {
+    "properties": {
+     "item_id": {
+      "format": "uuid",
+      "title": "Item Id",
+      "type": "string"
+     },
+     "line_total_paise": {
+      "title": "Line Total Paise",
+      "type": "integer"
+     },
+     "mrp_paise": {
+      "title": "Mrp Paise",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "price_paise": {
+      "title": "Price Paise",
+      "type": "integer"
+     },
+     "qty": {
+      "title": "Qty",
+      "type": "string"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "required": [
+     "item_id",
+     "name",
+     "unit",
+     "price_paise",
+     "mrp_paise",
+     "qty",
+     "line_total_paise"
+    ],
+    "title": "OrderLineOut",
+    "type": "object"
+   },
+   "OrderOut": {
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "customer_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Name"
+     },
+     "customer_phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Phone"
+     },
+     "delivery_fee_paise": {
+      "title": "Delivery Fee Paise",
+      "type": "integer"
+     },
+     "fulfillment": {
+      "$ref": "#/components/schemas/Fulfillment"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/OrderLineOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "order_no": {
+      "title": "Order No",
+      "type": "integer"
+     },
+     "payment_expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payment Expires At"
+     },
+     "payment_method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     },
+     "payment_status": {
+      "$ref": "#/components/schemas/PaymentStatus"
+     },
+     "status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     },
+     "store_id": {
+      "format": "uuid",
+      "title": "Store Id",
+      "type": "string"
+     },
+     "subtotal_paise": {
+      "title": "Subtotal Paise",
+      "type": "integer"
+     },
+     "total_paise": {
+      "title": "Total Paise",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "store_id",
+     "order_no",
+     "status",
+     "fulfillment",
+     "payment_method",
+     "payment_status",
+     "total_paise",
+     "created_at",
+     "subtotal_paise",
+     "delivery_fee_paise",
+     "address",
+     "customer_name",
+     "customer_phone",
+     "notes",
+     "payment_expires_at",
+     "items"
+    ],
+    "title": "OrderOut",
+    "type": "object"
+   },
+   "OrderStatus": {
+    "enum": [
+     "pending_payment",
+     "placed",
+     "confirmed",
+     "packed",
+     "out_for_delivery",
+     "ready_for_pickup",
+     "completed",
+     "cancelled"
+    ],
+    "title": "OrderStatus",
+    "type": "string"
+   },
+   "OrderSummary": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "fulfillment": {
+      "$ref": "#/components/schemas/Fulfillment"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "order_no": {
+      "title": "Order No",
+      "type": "integer"
+     },
+     "payment_method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     },
+     "payment_status": {
+      "$ref": "#/components/schemas/PaymentStatus"
+     },
+     "status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     },
+     "store_id": {
+      "format": "uuid",
+      "title": "Store Id",
+      "type": "string"
+     },
+     "total_paise": {
+      "title": "Total Paise",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "store_id",
+     "order_no",
+     "status",
+     "fulfillment",
+     "payment_method",
+     "payment_status",
+     "total_paise",
+     "created_at"
+    ],
+    "title": "OrderSummary",
+    "type": "object"
+   },
+   "Page_AdminItem_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AdminItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "Page[AdminItem]",
+    "type": "object"
+   },
+   "Page_AppErrorOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AppErrorOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "Page[AppErrorOut]",
+    "type": "object"
+   },
+   "Page_ItemOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ItemOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "Page[ItemOut]",
+    "type": "object"
+   },
+   "Page_OrderSummary_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/OrderSummary"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "Page[OrderSummary]",
+    "type": "object"
+   },
+   "Page_StaffOrderSummary_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/StaffOrderSummary"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "Page[StaffOrderSummary]",
+    "type": "object"
+   },
+   "PaymentMethod": {
+    "enum": [
+     "online",
+     "cod"
+    ],
+    "title": "PaymentMethod",
+    "type": "string"
+   },
+   "PaymentResult": {
+    "description": "What the Razorpay checkout returned to the app.",
+    "properties": {
+     "razorpay_order_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Razorpay Order Id",
+      "type": "string"
+     },
+     "razorpay_payment_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Razorpay Payment Id",
+      "type": "string"
+     },
+     "razorpay_signature": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Razorpay Signature",
+      "type": "string"
+     }
+    },
+    "required": [
+     "razorpay_order_id",
+     "razorpay_payment_id",
+     "razorpay_signature"
+    ],
+    "title": "PaymentResult",
+    "type": "object"
+   },
+   "PaymentStatus": {
+    "enum": [
+     "pending",
+     "paid",
+     "failed",
+     "refund_pending",
+     "refunded"
+    ],
+    "title": "PaymentStatus",
+    "type": "string"
+   },
+   "Role": {
+    "enum": [
+     "owner",
+     "manager",
+     "staff",
+     "delivery"
+    ],
+    "title": "Role",
+    "type": "string"
+   },
+   "RoleChange": {
+    "properties": {
+     "role": {
+      "$ref": "#/components/schemas/Role"
+     }
+    },
+    "required": [
+     "role"
+    ],
+    "title": "RoleChange",
+    "type": "object"
+   },
+   "StaffNoticeKind": {
+    "enum": [
+     "new_order",
+     "cancelled",
+     "refund_needed"
+    ],
+    "title": "StaffNoticeKind",
+    "type": "string"
+   },
+   "StaffNoticeOut": {
+    "properties": {
+     "body": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/StaffNoticeKind"
+     },
+     "order_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order Id"
+     },
+     "read_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Read At"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "order_id",
+     "title",
+     "body",
+     "created_at",
+     "read_at"
+    ],
+    "title": "StaffNoticeOut",
+    "type": "object"
+   },
+   "StaffNoticePage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/StaffNoticeOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     },
+     "unread": {
+      "title": "Unread",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor",
+     "unread"
+    ],
+    "title": "StaffNoticePage",
+    "type": "object"
+   },
+   "StaffOrderOut": {
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "customer_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Name"
+     },
+     "customer_phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Phone"
+     },
+     "delivery_fee_paise": {
+      "title": "Delivery Fee Paise",
+      "type": "integer"
+     },
+     "fulfillment": {
+      "$ref": "#/components/schemas/Fulfillment"
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/OrderEventOut"
+      },
+      "title": "History",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/OrderLineOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "order_no": {
+      "title": "Order No",
+      "type": "integer"
+     },
+     "payment_expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payment Expires At"
+     },
+     "payment_method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     },
+     "payment_status": {
+      "$ref": "#/components/schemas/PaymentStatus"
+     },
+     "status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     },
+     "store_id": {
+      "format": "uuid",
+      "title": "Store Id",
+      "type": "string"
+     },
+     "subtotal_paise": {
+      "title": "Subtotal Paise",
+      "type": "integer"
+     },
+     "total_paise": {
+      "title": "Total Paise",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "store_id",
+     "order_no",
+     "status",
+     "fulfillment",
+     "payment_method",
+     "payment_status",
+     "total_paise",
+     "created_at",
+     "subtotal_paise",
+     "delivery_fee_paise",
+     "address",
+     "customer_name",
+     "customer_phone",
+     "notes",
+     "payment_expires_at",
+     "items",
+     "history"
+    ],
+    "title": "StaffOrderOut",
+    "type": "object"
+   },
+   "StaffOrderSummary": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "customer_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Name"
+     },
+     "customer_phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Phone"
+     },
+     "fulfillment": {
+      "$ref": "#/components/schemas/Fulfillment"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "order_no": {
+      "title": "Order No",
+      "type": "integer"
+     },
+     "payment_method": {
+      "$ref": "#/components/schemas/PaymentMethod"
+     },
+     "payment_status": {
+      "$ref": "#/components/schemas/PaymentStatus"
+     },
+     "status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     },
+     "store_id": {
+      "format": "uuid",
+      "title": "Store Id",
+      "type": "string"
+     },
+     "total_paise": {
+      "title": "Total Paise",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "store_id",
+     "order_no",
+     "status",
+     "fulfillment",
+     "payment_method",
+     "payment_status",
+     "total_paise",
+     "created_at",
+     "customer_name",
+     "customer_phone"
+    ],
+    "title": "StaffOrderSummary",
+    "type": "object"
+   },
+   "Stats": {
+    "properties": {
+     "customers": {
+      "title": "Customers",
+      "type": "integer"
+     },
+     "last_days": {
+      "items": {
+       "$ref": "#/components/schemas/DayTotal"
+      },
+      "title": "Last Days",
+      "type": "array"
+     },
+     "last_sync_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Sync At"
+     },
+     "low_stock_items": {
+      "title": "Low Stock Items",
+      "type": "integer"
+     },
+     "new_orders": {
+      "title": "New Orders",
+      "type": "integer"
+     },
+     "open_orders": {
+      "title": "Open Orders",
+      "type": "integer"
+     },
+     "out_of_stock_items": {
+      "title": "Out Of Stock Items",
+      "type": "integer"
+     },
+     "refunds_pending": {
+      "title": "Refunds Pending",
+      "type": "integer"
+     },
+     "today_orders": {
+      "title": "Today Orders",
+      "type": "integer"
+     },
+     "today_revenue_paise": {
+      "title": "Today Revenue Paise",
+      "type": "integer"
+     },
+     "top_items": {
+      "items": {
+       "$ref": "#/components/schemas/TopItem"
+      },
+      "title": "Top Items",
+      "type": "array"
+     },
+     "total_items": {
+      "title": "Total Items",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "today_orders",
+     "today_revenue_paise",
+     "new_orders",
+     "open_orders",
+     "refunds_pending",
+     "total_items",
+     "low_stock_items",
+     "out_of_stock_items",
+     "customers",
+     "last_sync_at",
+     "last_days",
+     "top_items"
+    ],
+    "title": "Stats",
+    "type": "object"
+   },
+   "StatusChange": {
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "StatusChange",
+    "type": "object"
+   },
+   "StoreOut": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "slug": {
+      "title": "Slug",
+      "type": "string"
+     },
+     "tenant_id": {
+      "format": "uuid",
+      "title": "Tenant Id",
+      "type": "string"
+     },
+     "timezone": {
+      "title": "Timezone",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "tenant_id",
+     "name",
+     "slug",
+     "timezone"
+    ],
+    "title": "StoreOut",
+    "type": "object"
+   },
+   "StoreRulesOut": {
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "cod_enabled": {
+      "title": "Cod Enabled",
+      "type": "boolean"
+     },
+     "delivery_enabled": {
+      "title": "Delivery Enabled",
+      "type": "boolean"
+     },
+     "delivery_fee_paise": {
+      "title": "Delivery Fee Paise",
+      "type": "integer"
+     },
+     "delivery_pincodes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Delivery Pincodes",
+      "type": "array"
+     },
+     "free_delivery_above_paise": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Delivery Above Paise"
+     },
+     "is_open": {
+      "title": "Is Open",
+      "type": "boolean"
+     },
+     "min_order_paise": {
+      "title": "Min Order Paise",
+      "type": "integer"
+     },
+     "online_payment_enabled": {
+      "title": "Online Payment Enabled",
+      "type": "boolean"
+     },
+     "payment_window_minutes": {
+      "title": "Payment Window Minutes",
+      "type": "integer"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "pickup_enabled": {
+      "title": "Pickup Enabled",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "phone",
+     "address",
+     "is_open",
+     "delivery_enabled",
+     "pickup_enabled",
+     "cod_enabled",
+     "online_payment_enabled",
+     "delivery_fee_paise",
+     "free_delivery_above_paise",
+     "min_order_paise",
+     "delivery_pincodes",
+     "payment_window_minutes"
+    ],
+    "title": "StoreRulesOut",
+    "type": "object"
+   },
+   "StoreRulesPatch": {
+    "description": "Only the fields that are sent are changed.",
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "cod_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cod Enabled"
+     },
+     "delivery_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Enabled"
+     },
+     "delivery_fee_paise": {
+      "anyOf": [
+       {
+        "maximum": 9999999999.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Fee Paise"
+     },
+     "delivery_pincodes": {
+      "anyOf": [
+       {
+        "items": {
+         "pattern": "^[0-9]{6}$",
+         "type": "string"
+        },
+        "maxItems": 500,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Pincodes"
+     },
+     "free_delivery_above_paise": {
+      "anyOf": [
+       {
+        "maximum": 9999999999.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Delivery Above Paise"
+     },
+     "is_open": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Open"
+     },
+     "min_order_paise": {
+      "anyOf": [
+       {
+        "maximum": 9999999999.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Order Paise"
+     },
+     "online_payment_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Online Payment Enabled"
+     },
+     "payment_window_minutes": {
+      "anyOf": [
+       {
+        "maximum": 120.0,
+        "minimum": 5.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payment Window Minutes"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "pickup_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Enabled"
+     }
+    },
+    "title": "StoreRulesPatch",
+    "type": "object"
+   },
+   "Storefront": {
+    "description": "What the customer app needs to show a store and its checkout.",
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "rules": {
+      "$ref": "#/components/schemas/StoreRulesOut"
+     },
+     "slug": {
+      "title": "Slug",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "slug",
+     "rules"
+    ],
+    "title": "Storefront",
+    "type": "object"
+   },
+   "SyncRunOut": {
+    "properties": {
+     "finished_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "items_created": {
+      "title": "Items Created",
+      "type": "integer"
+     },
+     "items_discontinued": {
+      "title": "Items Discontinued",
+      "type": "integer"
+     },
+     "items_upserted": {
+      "title": "Items Upserted",
+      "type": "integer"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "status": {
+      "$ref": "#/components/schemas/SyncStatus"
+     }
+    },
+    "required": [
+     "id",
+     "status",
+     "started_at",
+     "finished_at",
+     "items_upserted",
+     "items_created",
+     "items_discontinued",
+     "message"
+    ],
+    "title": "SyncRunOut",
+    "type": "object"
+   },
+   "SyncStatus": {
+    "enum": [
+     "running",
+     "ok",
+     "error"
+    ],
+    "title": "SyncStatus",
+    "type": "string"
+   },
+   "TopItem": {
+    "properties": {
+     "item_id": {
+      "format": "uuid",
+      "title": "Item Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "qty": {
+      "title": "Qty",
+      "type": "string"
+     },
+     "revenue_paise": {
+      "title": "Revenue Paise",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "item_id",
+     "name",
+     "qty",
+     "revenue_paise"
+    ],
+    "title": "TopItem",
+    "type": "object"
+   },
+   "UploadedImage": {
+    "properties": {
+     "path": {
+      "title": "Path",
+      "type": "string"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "url"
+    ],
+    "title": "UploadedImage",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  },
+  "securitySchemes": {
+   "AgentKey": {
+    "description": "A sync agent key (sm_agent_...)",
+    "scheme": "bearer",
+    "type": "http"
+   },
+   "HTTPBearer": {
+    "description": "Access token from the identity provider",
+    "scheme": "bearer",
+    "type": "http"
+   }
+  }
+ },
+ "info": {
+  "title": "SAT MART API",
+  "version": "dev"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/healthz": {
+   "get": {
+    "description": "The process is up. Does not touch the database.",
+    "operationId": "healthz_healthz_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Healthz",
+    "tags": [
+     "health"
+    ]
+   }
+  },
+  "/readyz": {
+   "get": {
+    "description": "The process can reach the database.",
+    "operationId": "readyz_readyz_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Readyz",
+    "tags": [
+     "health"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}": {
+   "get": {
+    "operationId": "read_store_v1_admin_stores__store_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StoreOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Read Store",
+    "tags": [
+     "tenancy"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/agent-keys": {
+   "get": {
+    "operationId": "list_agent_keys_v1_admin_stores__store_id__agent_keys_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AgentKeyOut"
+         },
+         "title": "Response List Agent Keys V1 Admin Stores  Store Id  Agent Keys Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Agent Keys",
+    "tags": [
+     "sync"
+    ]
+   },
+   "post": {
+    "description": "Creates a key for the store's sync agent. The key is shown only in this response.",
+    "operationId": "create_agent_key_v1_admin_stores__store_id__agent_keys_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgentKeyCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentKeyCreated"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Agent Key",
+    "tags": [
+     "sync"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/agent-keys/{key_id}": {
+   "delete": {
+    "description": "Stops the key from working. This cannot be undone; create a new key instead.",
+    "operationId": "revoke_agent_key_v1_admin_stores__store_id__agent_keys__key_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Key Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Revoke Agent Key",
+    "tags": [
+     "sync"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/app-errors": {
+   "get": {
+    "description": "Errors reported from this store's app and dashboard, newest first.",
+    "operationId": "list_app_errors_v1_admin_stores__store_id__app_errors_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_AppErrorOut_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List App Errors",
+    "tags": [
+     "diagnostics"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/banners": {
+   "get": {
+    "operationId": "admin_list_banners_v1_admin_stores__store_id__banners_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AdminBanner"
+         },
+         "title": "Response Admin List Banners V1 Admin Stores  Store Id  Banners Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin List Banners",
+    "tags": [
+     "catalogue"
+    ]
+   },
+   "post": {
+    "operationId": "admin_create_banner_v1_admin_stores__store_id__banners_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BannerCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminBanner"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin Create Banner",
+    "tags": [
+     "catalogue"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/banners/{banner_id}": {
+   "delete": {
+    "operationId": "admin_delete_banner_v1_admin_stores__store_id__banners__banner_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "banner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Banner Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin Delete Banner",
+    "tags": [
+     "catalogue"
+    ]
+   },
+   "patch": {
+    "operationId": "admin_update_banner_v1_admin_stores__store_id__banners__banner_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "banner_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Banner Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BannerPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminBanner"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin Update Banner",
+    "tags": [
+     "catalogue"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/categories": {
+   "get": {
+    "operationId": "admin_list_categories_v1_admin_stores__store_id__categories_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AdminCategory"
+         },
+         "title": "Response Admin List Categories V1 Admin Stores  Store Id  Categories Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin List Categories",
+    "tags": [
+     "catalogue"
+    ]
+   },
+   "post": {
+    "operationId": "admin_create_category_v1_admin_stores__store_id__categories_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CategoryCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminCategory"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin Create Category",
+    "tags": [
+     "catalogue"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/categories/{category_id}": {
+   "delete": {
+    "description": "Deletes the category. Its items stay, without a category.",
+    "operationId": "admin_delete_category_v1_admin_stores__store_id__categories__category_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "category_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Category Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin Delete Category",
+    "tags": [
+     "catalogue"
+    ]
+   },
+   "patch": {
+    "operationId": "admin_update_category_v1_admin_stores__store_id__categories__category_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "category_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Category Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CategoryPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminCategory"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin Update Category",
+    "tags": [
+     "catalogue"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/deliveries": {
+   "get": {
+    "description": "Home-delivery orders that are packed, on their way, or delivered in the last day.",
+    "operationId": "list_deliveries_v1_admin_stores__store_id__deliveries_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/OrderOut"
+         },
+         "title": "Response List Deliveries V1 Admin Stores  Store Id  Deliveries Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Deliveries",
+    "tags": [
+     "orders (staff)"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/deliveries/{order_id}": {
+   "post": {
+    "description": "`out_for_delivery`, `delivered`, or `cash_received`. Safe to send twice.",
+    "operationId": "act_on_delivery_v1_admin_stores__store_id__deliveries__order_id__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeliveryActionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Act On Delivery",
+    "tags": [
+     "orders (staff)"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/images": {
+   "post": {
+    "description": "Upload one image. The request body is the file itself (JPEG, PNG or WebP, up to 5 MB).",
+    "operationId": "upload_image_v1_admin_stores__store_id__images_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "image/jpeg": {
+       "schema": {
+        "format": "binary",
+        "type": "string"
+       }
+      },
+      "image/png": {
+       "schema": {
+        "format": "binary",
+        "type": "string"
+       }
+      },
+      "image/webp": {
+       "schema": {
+        "format": "binary",
+        "type": "string"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadedImage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Upload Image",
+    "tags": [
+     "media"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/invitations": {
+   "get": {
+    "description": "Invitations that are still waiting to be accepted.",
+    "operationId": "list_invitations_v1_admin_stores__store_id__invitations_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/InvitationOut"
+         },
+         "title": "Response List Invitations V1 Admin Stores  Store Id  Invitations Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Invitations",
+    "tags": [
+     "tenancy"
+    ]
+   },
+   "post": {
+    "description": "Offers a role to an email address. No email is sent: tell the person to\nsign in to the dashboard with that address, where they can accept.\n\nInviting the same address again replaces the earlier invitation.",
+    "operationId": "invite_v1_admin_stores__store_id__invitations_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InvitationIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InvitationOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Invite",
+    "tags": [
+     "tenancy"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/invitations/{invitation_id}": {
+   "delete": {
+    "operationId": "cancel_invitation_v1_admin_stores__store_id__invitations__invitation_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invitation_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Invitation Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cancel Invitation",
+    "tags": [
+     "tenancy"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/items": {
+   "get": {
+    "operationId": "admin_list_items_v1_admin_stores__store_id__items_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "category_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "featured",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Featured"
+      }
+     },
+     {
+      "in": "query",
+      "name": "is_active",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Is Active"
+      }
+     },
+     {
+      "in": "query",
+      "name": "discontinued",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Discontinued"
+      }
+     },
+     {
+      "in": "query",
+      "name": "source",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/ItemSource"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Source"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_AdminItem_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin List Items",
+    "tags": [
+     "catalogue"
+    ]
+   },
+   "post": {
+    "description": "Adds an item by hand. Items from the billing software arrive through the sync agent.",
+    "operationId": "admin_create_item_v1_admin_stores__store_id__items_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ItemCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminItem"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin Create Item",
+    "tags": [
+     "catalogue"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/items/{item_id}": {
+   "get": {
+    "operationId": "admin_read_item_v1_admin_stores__store_id__items__item_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Item Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminItem"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin Read Item",
+    "tags": [
+     "catalogue"
+    ]
+   },
+   "patch": {
+    "operationId": "admin_update_item_v1_admin_stores__store_id__items__item_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Item Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ItemPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminItem"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Admin Update Item",
+    "tags": [
+     "catalogue"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/members": {
+   "get": {
+    "operationId": "list_store_members_v1_admin_stores__store_id__members_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Member"
+         },
+         "title": "Response List Store Members V1 Admin Stores  Store Id  Members Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Store Members",
+    "tags": [
+     "tenancy"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/members/{user_id}": {
+   "delete": {
+    "description": "Takes away the person's access to this store. Their login is not touched.",
+    "operationId": "remove_store_member_v1_admin_stores__store_id__members__user_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Remove Store Member",
+    "tags": [
+     "tenancy"
+    ]
+   },
+   "patch": {
+    "operationId": "change_member_role_v1_admin_stores__store_id__members__user_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "User Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoleChange"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MemberOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Change Member Role",
+    "tags": [
+     "tenancy"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/notifications": {
+   "get": {
+    "description": "New orders, customer cancellations and refunds to make. Newest first.",
+    "operationId": "list_staff_notices_v1_admin_stores__store_id__notifications_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StaffNoticePage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Staff Notices",
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/notifications/read": {
+   "post": {
+    "description": "Marks notifications as read for the whole store's staff.",
+    "operationId": "mark_staff_notices_read_v1_admin_stores__store_id__notifications_read_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarkRead"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Mark Staff Notices Read",
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/orders": {
+   "get": {
+    "description": "The store's orders, newest first.\n\nOrders still waiting for an online payment are left out unless\n`status=pending_payment` is asked for: they are not the store's to act on yet.",
+    "operationId": "list_orders_v1_admin_stores__store_id__orders_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "$ref": "#/components/schemas/OrderStatus"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fulfillment",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Fulfillment"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Fulfillment"
+      }
+     },
+     {
+      "in": "query",
+      "name": "payment_status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/PaymentStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Payment Status"
+      }
+     },
+     {
+      "description": "Order number, phone or customer name",
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Order number, phone or customer name",
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_StaffOrderSummary_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Orders",
+    "tags": [
+     "orders (staff)"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/orders/{order_id}": {
+   "get": {
+    "description": "One order with its lines and its history.",
+    "operationId": "read_order_v1_admin_stores__store_id__orders__order_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StaffOrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Read Order",
+    "tags": [
+     "orders (staff)"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/orders/{order_id}/payment-received": {
+   "post": {
+    "description": "Records that a cash order was paid.",
+    "operationId": "record_cash_received_v1_admin_stores__store_id__orders__order_id__payment_received_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StaffOrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Record Cash Received",
+    "tags": [
+     "orders (staff)"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/orders/{order_id}/refunded": {
+   "post": {
+    "description": "Records that the customer got their money back.\n\nThe refund itself is made in the payment provider's dashboard (or in cash).",
+    "operationId": "record_refund_made_v1_admin_stores__store_id__orders__order_id__refunded_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StaffOrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Record Refund Made",
+    "tags": [
+     "orders (staff)"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/orders/{order_id}/status": {
+   "post": {
+    "description": "Moves the order one step on, or cancels it.\n\nplaced \u2192 confirmed \u2192 packed \u2192 out_for_delivery or ready_for_pickup \u2192 completed.\nCancelling frees the order's stock; if it was paid, a refund becomes due.",
+    "operationId": "change_order_status_v1_admin_stores__store_id__orders__order_id__status_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Order Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatusChange"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StaffOrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Change Order Status",
+    "tags": [
+     "orders (staff)"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/settings": {
+   "get": {
+    "operationId": "read_store_settings_v1_admin_stores__store_id__settings_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StoreRulesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Read Store Settings",
+    "tags": [
+     "tenancy"
+    ]
+   },
+   "patch": {
+    "operationId": "update_store_settings_v1_admin_stores__store_id__settings_patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StoreRulesPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StoreRulesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Update Store Settings",
+    "tags": [
+     "tenancy"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/stats": {
+   "get": {
+    "operationId": "read_stats_v1_admin_stores__store_id__stats_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "An item at or below this is low on stock",
+      "in": "query",
+      "name": "low_stock_at",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 1000.0,
+         "minimum": 0.0,
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ],
+       "default": "5",
+       "description": "An item at or below this is low on stock",
+       "title": "Low Stock At"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Stats"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Read Stats",
+    "tags": [
+     "stats"
+    ]
+   }
+  },
+  "/v1/admin/stores/{store_id}/sync-runs": {
+   "get": {
+    "description": "Latest runs first.",
+    "operationId": "list_sync_runs_v1_admin_stores__store_id__sync_runs_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SyncRunOut"
+         },
+         "title": "Response List Sync Runs V1 Admin Stores  Store Id  Sync Runs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Sync Runs",
+    "tags": [
+     "sync"
+    ]
+   }
+  },
+  "/v1/agent/sync-runs": {
+   "post": {
+    "operationId": "start_sync_run_v1_agent_sync_runs_post",
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SyncRunOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "AgentKey": []
+     }
+    ],
+    "summary": "Start Sync Run",
+    "tags": [
+     "sync"
+    ]
+   }
+  },
+  "/v1/agent/sync-runs/{run_id}/complete": {
+   "post": {
+    "operationId": "complete_sync_run_v1_agent_sync_runs__run_id__complete_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CompleteRun"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SyncRunOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "AgentKey": []
+     }
+    ],
+    "summary": "Complete Sync Run",
+    "tags": [
+     "sync"
+    ]
+   }
+  },
+  "/v1/agent/sync-runs/{run_id}/fail": {
+   "post": {
+    "operationId": "fail_sync_run_v1_agent_sync_runs__run_id__fail_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FailRun"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SyncRunOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "AgentKey": []
+     }
+    ],
+    "summary": "Fail Sync Run",
+    "tags": [
+     "sync"
+    ]
+   }
+  },
+  "/v1/agent/sync-runs/{run_id}/items": {
+   "post": {
+    "description": "Creates or updates up to 1000 items. Safe to send again after a failure.",
+    "operationId": "ingest_items_v1_agent_sync_runs__run_id__items_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IngestBatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IngestResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "AgentKey": []
+     }
+    ],
+    "summary": "Ingest Items",
+    "tags": [
+     "sync"
+    ]
+   }
+  },
+  "/v1/agent/whoami": {
+   "get": {
+    "description": "Which store this key belongs to. The agent calls it to check its setup.",
+    "operationId": "agent_whoami_v1_agent_whoami_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentIdentity"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "AgentKey": []
+     }
+    ],
+    "summary": "Agent Whoami",
+    "tags": [
+     "sync"
+    ]
+   }
+  },
+  "/v1/app-errors": {
+   "post": {
+    "description": "Tells us about an error in one of the apps. Always answers 204.",
+    "operationId": "report_app_error_v1_app_errors_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AppErrorIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Report App Error",
+    "tags": [
+     "diagnostics"
+    ]
+   }
+  },
+  "/v1/me": {
+   "get": {
+    "description": "The signed-in user.",
+    "operationId": "read_me_v1_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Read Me",
+    "tags": [
+     "identity"
+    ]
+   },
+   "patch": {
+    "operationId": "update_me_v1_me_patch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MePatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Update Me",
+    "tags": [
+     "identity"
+    ]
+   }
+  },
+  "/v1/me/addresses": {
+   "get": {
+    "description": "The default address first, then the newest.",
+    "operationId": "list_addresses_v1_me_addresses_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AddressOut"
+         },
+         "title": "Response List Addresses V1 Me Addresses Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Addresses",
+    "tags": [
+     "addresses"
+    ]
+   },
+   "post": {
+    "operationId": "create_address_v1_me_addresses_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddressCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AddressOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Address",
+    "tags": [
+     "addresses"
+    ]
+   }
+  },
+  "/v1/me/addresses/{address_id}": {
+   "delete": {
+    "description": "Past orders keep their own copy of the address, so nothing else changes.",
+    "operationId": "delete_address_v1_me_addresses__address_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "address_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Address Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Delete Address",
+    "tags": [
+     "addresses"
+    ]
+   },
+   "patch": {
+    "operationId": "update_address_v1_me_addresses__address_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "address_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Address Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddressPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AddressOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Update Address",
+    "tags": [
+     "addresses"
+    ]
+   }
+  },
+  "/v1/me/devices": {
+   "put": {
+    "description": "Turns on push notifications for this device. Call again whenever the token changes.",
+    "operationId": "register_device_v1_me_devices_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeviceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Register Device",
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/v1/me/devices/unregister": {
+   "post": {
+    "description": "Turns off push notifications for this device, e.g. on sign-out.",
+    "operationId": "unregister_device_v1_me_devices_unregister_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeviceOut"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Unregister Device",
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/v1/me/invitations": {
+   "get": {
+    "description": "Stores that have invited the signed-in user's email address.",
+    "operationId": "list_my_invitations_v1_me_invitations_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MyInvitation"
+         },
+         "title": "Response List My Invitations V1 Me Invitations Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List My Invitations",
+    "tags": [
+     "tenancy"
+    ]
+   }
+  },
+  "/v1/me/invitations/{invitation_id}/accept": {
+   "post": {
+    "description": "Joins the store with the role that was offered.",
+    "operationId": "accept_invitation_v1_me_invitations__invitation_id__accept_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invitation_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Invitation Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AcceptedInvitation"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Accept Invitation",
+    "tags": [
+     "tenancy"
+    ]
+   }
+  },
+  "/v1/me/memberships": {
+   "get": {
+    "description": "The stores the signed-in user works at, with their role in each.",
+    "operationId": "list_my_memberships_v1_me_memberships_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MyMembership"
+         },
+         "title": "Response List My Memberships V1 Me Memberships Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List My Memberships",
+    "tags": [
+     "tenancy"
+    ]
+   }
+  },
+  "/v1/orders": {
+   "get": {
+    "description": "The signed-in customer's orders, newest first.",
+    "operationId": "list_my_orders_v1_orders_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "store_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Store Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_OrderSummary_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List My Orders",
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/v1/orders/{order_id}": {
+   "get": {
+    "operationId": "read_my_order_v1_orders__order_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Order Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Read My Order",
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/v1/orders/{order_id}/cancel": {
+   "post": {
+    "description": "Cancels an order the store has not started on. Its stock is freed.",
+    "operationId": "cancel_my_order_v1_orders__order_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Order Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cancel My Order",
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/v1/orders/{order_id}/payment": {
+   "post": {
+    "description": "Opens the payment for an online order. Safe to call again, e.g. to retry.",
+    "operationId": "start_payment_v1_orders__order_id__payment_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Order Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckoutOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Start Payment",
+    "tags": [
+     "payments"
+    ]
+   }
+  },
+  "/v1/orders/{order_id}/payment/verify": {
+   "post": {
+    "description": "Confirms a payment straight after checkout, without waiting for the webhook.",
+    "operationId": "verify_payment_v1_orders__order_id__payment_verify_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "order_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Order Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PaymentResult"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Verify Payment",
+    "tags": [
+     "payments"
+    ]
+   }
+  },
+  "/v1/stores/{store_id}": {
+   "get": {
+    "operationId": "read_storefront_v1_stores__store_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Storefront"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Read Storefront",
+    "tags": [
+     "tenancy"
+    ]
+   }
+  },
+  "/v1/stores/{store_id}/banners": {
+   "get": {
+    "operationId": "list_banners_v1_stores__store_id__banners_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/BannerOut"
+         },
+         "title": "Response List Banners V1 Stores  Store Id  Banners Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Banners",
+    "tags": [
+     "catalogue"
+    ]
+   }
+  },
+  "/v1/stores/{store_id}/categories": {
+   "get": {
+    "operationId": "list_categories_v1_stores__store_id__categories_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CategoryOut"
+         },
+         "title": "Response List Categories V1 Stores  Store Id  Categories Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Categories",
+    "tags": [
+     "catalogue"
+    ]
+   }
+  },
+  "/v1/stores/{store_id}/items": {
+   "get": {
+    "description": "Items on sale, ordered by name. `q` matches part of the name, or a whole barcode.",
+    "operationId": "list_items_v1_stores__store_id__items_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "category_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "featured",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Featured"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_ItemOut_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Items",
+    "tags": [
+     "catalogue"
+    ]
+   }
+  },
+  "/v1/stores/{store_id}/items/{item_id}": {
+   "get": {
+    "operationId": "read_item_v1_stores__store_id__items__item_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Item Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ItemOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Read Item",
+    "tags": [
+     "catalogue"
+    ]
+   }
+  },
+  "/v1/stores/{store_id}/orders": {
+   "post": {
+    "description": "Places an order at the store's current prices.\n\nSend the same `Idempotency-Key` again after a timeout or a lost connection:\nthe answer is the order that was already made, never a second one. For an\nonline order, call `POST /orders/{id}/payment` next.",
+    "operationId": "place_order_v1_stores__store_id__orders_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "A new random value per order, e.g. a UUID. Reuse it to retry.",
+      "in": "header",
+      "name": "idempotency-key",
+      "required": true,
+      "schema": {
+       "description": "A new random value per order, e.g. a UUID. Reuse it to retry.",
+       "title": "Idempotency-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Place Order",
+    "tags": [
+     "orders"
+    ]
+   }
+  }
+ }
+}

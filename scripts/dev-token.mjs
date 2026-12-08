@@ -1,0 +1,21 @@
+// Makes a login token the LOCAL API accepts (backend/docker-compose.yml signs
+// with this fixed development secret). Useless against any real deployment.
+//   npm run dev:token -- <user> [email]
+import { createHmac } from 'node:crypto'
+
+const SECRET = process.env.LOCAL_JWT_SECRET ?? 'local-development-secret-not-used-anywhere-else'
+const [subject, email] = process.argv.slice(2)
+if (!subject) {
+  console.error('usage: npm run dev:token -- <user> [email]')
+  process.exit(1)
+}
+const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url')
+const now = Math.floor(Date.now() / 1000)
+const body = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({
+  sub: subject,
+  aud: 'authenticated',
+  iat: now,
+  exp: now + 12 * 3600,
+  ...(email ? { email } : {}),
+})}`
+console.log(`${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`)

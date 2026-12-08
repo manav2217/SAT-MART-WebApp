@@ -1,0 +1,36 @@
+# Checks every pull request and every push to main. Deploying is a separate
+# workflow, added once hosting is set up.
+#
+# The browser tests (npm run e2e) are not run here: they need the API from the
+# backend repository running next to them. Run them locally before merging.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: API types match openapi.json
+        run: npm run api:types && git diff --exit-code src/api/schema.d.ts
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
