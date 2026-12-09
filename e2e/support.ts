@@ -94,10 +94,14 @@ export async function addStaff(
 ): Promise<{ subject: string; jwt: string }> {
   const subject = `${role}-${randomUUID().slice(0, 8)}`
   const email = `${subject}@example.in`
-  await call(shop.owner, 'POST', `${shop.admin}/invitations`, { email, role })
+  const { id, code } = await call<{ id: string; code: string }>(
+    shop.owner,
+    'POST',
+    `${shop.admin}/invitations`,
+    { email, role },
+  )
   const jwt = token(subject, email)
-  const mine = await call<{ id: string }[]>(jwt, 'GET', '/v1/me/invitations')
-  await call(jwt, 'POST', `/v1/me/invitations/${mine[0]?.id}/accept`)
+  await call(jwt, 'POST', `/v1/me/invitations/${id}/accept`, { code })
   return { subject, jwt }
 }
 

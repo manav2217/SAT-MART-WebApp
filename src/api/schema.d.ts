@@ -881,8 +881,9 @@ export interface paths {
         put?: never;
         /**
          * Invite
-         * @description Offers a role to an email address. No email is sent: tell the person to
-         *     sign in to the dashboard with that address, where they can accept.
+         * @description Offers a role to an email address. No email is sent: send the person the
+         *     `accept_url` (or the `code`). They sign in to the dashboard with that address
+         *     and accept with the code, which is not shown again.
          *
          *     Inviting the same address again replaces the earlier invitation.
          */
@@ -941,7 +942,7 @@ export interface paths {
         put?: never;
         /**
          * Accept Invitation
-         * @description Joins the store with the role that was offered.
+         * @description Joins the store with the role that was offered, given the invitation's code.
          */
         post: operations["accept_invitation_v1_me_invitations__invitation_id__accept_post"];
         delete?: never;
@@ -1091,6 +1092,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptIn */
+        AcceptIn: {
+            /** Code */
+            code: string;
+        };
         /** AcceptedInvitation */
         AcceptedInvitation: {
             /**
@@ -1600,6 +1606,31 @@ export interface components {
             upserted: number;
             /** Created */
             created: number;
+        };
+        /** InvitationCreated */
+        InvitationCreated: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string;
+            role: components["schemas"]["Role"];
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Code */
+            code: string;
+            /** Accept Url */
+            accept_url: string | null;
         };
         /** InvitationIn */
         InvitationIn: {
@@ -4178,7 +4209,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["InvitationOut"];
+                    "application/json": components["schemas"]["InvitationCreated"];
                 };
             };
             /** @description Validation Error */
@@ -4251,7 +4282,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

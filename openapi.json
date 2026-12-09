@@ -3309,7 +3309,7 @@
           "tenancy"
         ],
         "summary": "Invite",
-        "description": "Offers a role to an email address. No email is sent: tell the person to\nsign in to the dashboard with that address, where they can accept.\n\nInviting the same address again replaces the earlier invitation.",
+        "description": "Offers a role to an email address. No email is sent: send the person the\n`accept_url` (or the `code`). They sign in to the dashboard with that address\nand accept with the code, which is not shown again.\n\nInviting the same address again replaces the earlier invitation.",
         "operationId": "invite_v1_admin_stores__store_id__invitations_post",
         "security": [
           {
@@ -3344,7 +3344,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitationOut"
+                  "$ref": "#/components/schemas/InvitationCreated"
                 }
               }
             }
@@ -3501,7 +3501,7 @@
           "tenancy"
         ],
         "summary": "Accept Invitation",
-        "description": "Joins the store with the role that was offered.",
+        "description": "Joins the store with the role that was offered, given the invitation's code.",
         "operationId": "accept_invitation_v1_me_invitations__invitation_id__accept_post",
         "security": [
           {
@@ -3520,6 +3520,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptIn"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3944,6 +3954,21 @@
   },
   "components": {
     "schemas": {
+      "AcceptIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "AcceptIn"
+      },
       "AcceptedInvitation": {
         "properties": {
           "store_id": {
@@ -5576,6 +5601,58 @@
           "created"
         ],
         "title": "IngestResult"
+      },
+      "InvitationCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "accept_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accept Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "role",
+          "expires_at",
+          "created_at",
+          "code",
+          "accept_url"
+        ],
+        "title": "InvitationCreated"
       },
       "InvitationIn": {
         "properties": {

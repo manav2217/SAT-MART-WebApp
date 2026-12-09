@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Navigate } from '@tanstack/react-router'
 import { api, unwrap } from '../api/client'
 import { useMe, useMemberships } from '../app/store'
 import { useAuth } from '../auth/context'
+import { forgetInviteCode, savedInviteCode } from '../lib/invite'
 import { ROLE_LABEL } from '../lib/roles'
 import { useToast } from '../ui/toast'
-import { Button, Card, Empty, ErrorNote, Spinner } from '../ui/kit'
+import { Button, Card, Empty, ErrorNote, Spinner, TextField } from '../ui/kit'
 
 /** Where "/" goes: to the person's store, or to their invitations if they have none. */
 export function Home() {
@@ -32,6 +34,7 @@ function Invitations() {
   const me = useMe()
   const toast = useToast()
   const queryClient = useQueryClient()
+  const [code, setCode] = useState(savedInviteCode)
   const invitations = useQuery({
     queryKey: ['my-invitations'],
     queryFn: () => unwrap(api.GET('/v1/me/invitations')),
@@ -41,9 +44,13 @@ function Invitations() {
       unwrap(
         api.POST('/v1/me/invitations/{invitation_id}/accept', {
           params: { path: { invitation_id: id } },
+          body: { code: code.trim() },
         }),
       ),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['memberships'] }),
+    onSuccess: () => {
+      forgetInviteCode()
+      return queryClient.invalidateQueries({ queryKey: ['memberships'] })
+    },
     onError: toast.failed,
   })
 
@@ -65,23 +72,35 @@ function Invitations() {
             back here.
           </Empty>
         ) : (
-          <ul className="divide-y divide-line">
-            {invitations.data.map((invitation) => (
-              <li key={invitation.id} className="flex items-center justify-between gap-3 p-4">
-                <div>
-                  <p className="font-semibold">{invitation.store_name}</p>
-                  <p className="text-sm text-muted">As {ROLE_LABEL[invitation.role]}</p>
-                </div>
-                <Button
-                  variant="primary"
-                  busy={accept.isPending && accept.variables === invitation.id}
-                  onClick={() => accept.mutate(invitation.id)}
-                >
-                  Accept
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <div className="p-4 pb-0">
+              <TextField
+                label="Invitation code"
+                hint="From the link or message the person who invited you sent."
+                autoComplete="off"
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+              />
+            </div>
+            <ul className="divide-y divide-line">
+              {invitations.data.map((invitation) => (
+                <li key={invitation.id} className="flex items-center justify-between gap-3 p-4">
+                  <div>
+                    <p className="font-semibold">{invitation.store_name}</p>
+                    <p className="text-sm text-muted">As {ROLE_LABEL[invitation.role]}</p>
+                  </div>
+                  <Button
+                    variant="primary"
+                    busy={accept.isPending && accept.variables === invitation.id}
+                    disabled={!code.trim()}
+                    onClick={() => accept.mutate(invitation.id)}
+                  >
+                    Accept
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </Card>
       <div className="flex justify-center gap-2">

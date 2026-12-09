@@ -4,6 +4,7 @@ import { useState, type SyntheticEvent } from 'react'
 import { api, unwrap } from '../api/client'
 import { useMe, useStore } from '../app/store'
 import { when } from '../lib/format'
+import { inviteLink } from '../lib/invite'
 import { ROLE_HELP, ROLE_LABEL, type Role } from '../lib/roles'
 import {
   Badge,
@@ -174,7 +175,8 @@ export function Staff() {
               </div>
             ) : invitations.data.length === 0 ? (
               <Empty title="Nobody is waiting">
-                Invite someone by email. They create a login with that address and accept.
+                Invite someone by email, then send them the link you get. They sign in with that
+                address and accept.
               </Empty>
             ) : (
               <ul className="divide-y divide-line">
@@ -210,6 +212,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient()
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<Role>('staff')
+  const [sent, setSent] = useState<{ email: string; link: string } | null>(null)
   const invite = useMutation({
     mutationFn: () =>
       unwrap(
@@ -220,11 +223,44 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
       ),
     onSuccess: async (invitation) => {
       await queryClient.invalidateQueries({ queryKey: ['store', storeId, 'invitations'] })
-      toast.done(`Invited ${invitation.email}. Tell them to sign in here with that address.`)
-      onClose()
+      setSent({ email: invitation.email, link: inviteLink(invitation.code, invitation.accept_url) })
     },
     onError: toast.failed,
   })
+  if (sent) {
+    return (
+      <Dialog title="Send this link" onClose={onClose}>
+        <div className="space-y-4">
+          <p>
+            Send this link to <strong>{sent.email}</strong>, for example on WhatsApp. They open it,
+            sign in with that address and accept. It is shown only now; if it is lost, invite them
+            again.
+          </p>
+          <TextField
+            label="Invitation link"
+            readOnly
+            value={sent.link}
+            onFocus={(e) => e.target.select()}
+          />
+          <DialogActions>
+            <Button
+              onClick={() =>
+                void navigator.clipboard.writeText(sent.link).then(
+                  () => toast.done('Link copied'),
+                  () => toast.done('Select the link and copy it'),
+                )
+              }
+            >
+              Copy link
+            </Button>
+            <Button variant="primary" onClick={onClose}>
+              Done
+            </Button>
+          </DialogActions>
+        </div>
+      </Dialog>
+    )
+  }
   return (
     <Dialog title="Invite someone" onClose={onClose}>
       <form
@@ -238,7 +274,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
           label="Email"
           type="email"
           required
-          hint="No email is sent. Ask them to open this dashboard and create a login with this address."
+          hint="No email is sent. Next you get a link to send them; they sign in with this address."
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />

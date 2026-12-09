@@ -7,11 +7,14 @@ import './app.css'
 import { router } from './app/router'
 import { buildAuth } from './auth'
 import { AuthProvider } from './auth/context'
+import { rememberInviteCode } from './lib/invite'
 import { ToastProvider } from './ui/toast'
 
 const container = document.getElementById('root')
 if (!container) throw new Error('index.html has no #root')
 const rootElement = createRoot(container)
+
+rememberInviteCode()
 
 try {
   const auth = buildAuth()

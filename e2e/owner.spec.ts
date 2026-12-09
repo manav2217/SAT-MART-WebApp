@@ -185,13 +185,19 @@ test('the owner invites someone, who joins; then changes their role and removes 
   await page.getByRole('dialog').getByLabel('Email').fill(email)
   await page.getByRole('dialog').getByLabel('Role').selectOption('delivery')
   await page.getByRole('dialog').getByRole('button', { name: 'Invite' }).click()
+  // The link to send is shown once.
+  const link = await page.getByRole('dialog').getByLabel('Invitation link').inputValue()
+  expect(link).toMatch(/\/\?invite=[\w-]+$/)
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
   await expect(page.getByText(email, { exact: true })).toBeVisible()
 
-  // The invited person, in their own browser.
+  // The invited person, in their own browser: they open the link, then sign in.
   const theirs = await browser.newContext()
   const kiran = await theirs.newPage()
+  await kiran.goto(link)
   await signIn(kiran, token(`kiran-${Date.now()}`, email))
   await expect(kiran.getByRole('heading', { name: 'Join a store' })).toBeVisible()
+  await expect(kiran.getByLabel('Invitation code')).not.toHaveValue('')
   await kiran.getByRole('button', { name: 'Accept' }).click()
   await expect(kiran).toHaveURL(/\/deliveries$/)
   await theirs.close()
