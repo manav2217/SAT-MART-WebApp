@@ -7,7 +7,11 @@ banners, staff, sync and store settings. It talks only to the SAT MART API
 React 19, TypeScript, Vite, Tailwind, TanStack Query and Router. Sign-in is
 Supabase Auth in production.
 
-## Run it locally
+How it fits with the API and the app:
+[ARCHITECTURE.md](https://github.com/manav2217/SAT-MART-Backend/blob/main/ARCHITECTURE.md).
+API reference: Swagger on the local API, http://localhost:8000/docs.
+
+## Run locally
 
 You need Node 22 (`nvm use`) and Docker.
 
@@ -48,7 +52,7 @@ production build refuses to start with it.
 To sign in as someone else, invite their email on the Staff page, then
 `npm run dev:token -- <any-name> <that-email>`.
 
-## Settings
+## Configuration
 
 Read at build time. Set them in the shell or the host's build settings.
 
@@ -58,7 +62,7 @@ Read at build time. Set them in the shell or the host's build settings.
 | `VITE_SUPABASE_URL`             | in production | The Supabase project's address                                                                                                                  |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | in production | The project's publishable (anon) key. Public by design; never the service key                                                                   |
 | `VITE_AUTH_MODE`                | no            | `supabase` (default) or `local` (development only)                                                                                              |
-| `VITE_APP_VERSION`              | no            | Shown nowhere yet; sent with error reports later                                                                                                |
+| `VITE_APP_VERSION`              | no            | Not used yet (the dashboard does not send error reports)                                                                                        |
 | `LOCAL_API_URL`                 | no            | Where the dev server finds the local API. Default `http://localhost:8000`                                                                       |
 
 In production the API must also be told to accept calls from the dashboard's
@@ -126,7 +130,7 @@ e2e/         browser tests
 Roles decide what the menu shows (`src/lib/roles.ts`), but only to hide what
 would be refused: the API checks every request itself.
 
-## Deploying
+## Deploy
 
 The dashboard is a static site on Cloudflare Pages (project `satmart-dashboard`).
 With the three public `VITE_` values set in the shell:
@@ -147,11 +151,13 @@ replaces the live dashboard at `https://satmart-dashboard.pages.dev`. The API's
 The build writes a Content-Security-Policy into `dist/_headers` that lets the
 dashboard talk only to `VITE_API_URL` and `VITE_SUPABASE_URL`. If the API's
 `MEDIA_PUBLIC_BASE_URL` is on another address, also set `MEDIA_URL` to it, or
-images will not show. The script
-type-checks and runs the unit tests first, and asks you to log in to Cloudflare
-the first time.
+images will not show.
 
-## Not here yet
+The script type-checks and runs the unit tests first, and asks you to log in to
+Cloudflare the first time. It needs Wrangler, which is not installed yet: run
+`npm install --save-dev --save-exact wrangler@4` once and commit it.
+
+## Not done yet
 
 - Browser push notifications. The bell and the "new order" message work by
   asking the API every 20 seconds while the dashboard is open.
