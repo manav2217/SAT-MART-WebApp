@@ -88,7 +88,8 @@ npm run e2e
   `backend`); each run creates its own shops, named `e2e-…`, in the local
   database. First time only: `npx playwright install chromium`.
 
-CI runs everything except the browser tests.
+CI runs all of these. Its browser tests use the API built from the backend
+repository's `main`.
 
 ## When the API changes
 
@@ -141,7 +142,12 @@ scripts/deploy.sh
 ```
 
 replaces the live dashboard at `https://satmart-dashboard.pages.dev`. The API's
-`CORS_ORIGINS` must list whichever of these addresses is in use. The script
+`CORS_ORIGINS` must list whichever of these addresses is in use.
+
+The build writes a Content-Security-Policy into `dist/_headers` that lets the
+dashboard talk only to `VITE_API_URL` and `VITE_SUPABASE_URL`. If the API's
+`MEDIA_PUBLIC_BASE_URL` is on another address, also set `MEDIA_URL` to it, or
+images will not show. The script
 type-checks and runs the unit tests first, and asks you to log in to Cloudflare
 the first time.
 

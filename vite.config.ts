@@ -1,7 +1,10 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { loadEnv } from 'vite'
+import { readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { loadEnv, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { contentSecurityPolicy, withCsp } from './src/lib/csp.ts'
 
 // In development the browser talks to this server, which passes API calls on.
 // Production sets VITE_API_URL and the browser calls the API directly.
@@ -14,8 +17,30 @@ export default defineConfig(({ command, mode }) => {
   if (command === 'build' && mode === 'production' && env.VITE_AUTH_MODE === 'local') {
     throw new Error('VITE_AUTH_MODE=local is for development only; a production build refuses it.')
   }
-  return config
+  return { ...config, plugins: [...config.plugins, csp(env)] }
 })
+
+// Writes the Content-Security-Policy into dist/_headers (Cloudflare Pages),
+// allowing exactly the API and Supabase addresses this build talks to.
+function csp(env: Record<string, string | undefined>): Plugin {
+  let outDir = 'dist'
+  return {
+    name: 'satmart-csp',
+    apply: 'build',
+    configResolved(resolved) {
+      outDir = resolve(resolved.root, resolved.build.outDir)
+    },
+    async writeBundle() {
+      const file = resolve(outDir, '_headers')
+      const policy = contentSecurityPolicy({
+        apiUrl: env.VITE_API_URL,
+        supabaseUrl: env.VITE_SUPABASE_URL,
+        mediaUrl: env.MEDIA_URL,
+      })
+      await writeFile(file, withCsp(await readFile(file, 'utf8'), policy))
+    },
+  }
+}
 
 const config = {
   plugins: [react(), tailwindcss()],

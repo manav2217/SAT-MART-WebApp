@@ -1,10 +1,14 @@
-# Response headers on Cloudflare Pages.
+# Response headers on Cloudflare Pages. The Content-Security-Policy line is
+# filled in by `vite build` from VITE_API_URL and VITE_SUPABASE_URL (src/lib/csp.ts).
 /*
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: (set at build time)
 
 # Always fetch the latest page after a deploy.
 /index.html

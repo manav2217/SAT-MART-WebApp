@@ -1,8 +1,8 @@
-# Checks every pull request and every push to main. Deploying is a separate
-# workflow, added once hosting is set up.
+# Checks every pull request and every push to main. Deploying is separate
+# (scripts/deploy.sh).
 #
-# The browser tests (npm run e2e) are not run here: they need the API from the
-# backend repository running next to them. Run them locally before merging.
+# Actions are pinned to a commit, with the version in a comment; Dependabot
+# (.github/dependabot.yml) proposes updates.
 name: CI
 
 on:
@@ -21,8 +21,8 @@ jobs:
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -34,3 +34,44 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Known vulnerabilities in what the dashboard ships
+        run: npm audit --omit=dev --audit-level=high
+
+  # The browser tests click through every screen against the real API, built
+  # from the backend repository's main branch with its docker-compose.yml.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: manav2217/SAT-MART-Backend
+          ref: main
+          path: backend
+          persist-credentials: false
+      - name: Start the API
+        working-directory: backend
+        run: |
+          docker compose up -d --build --wait
+          # Migrations run before the server starts.
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8000/healthz
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          BACKEND_DIR: ${{ github.workspace }}/backend
+      - name: API log
+        if: failure()
+        working-directory: backend
+        run: docker compose logs api --tail 200
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
