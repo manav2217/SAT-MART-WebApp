@@ -125,8 +125,27 @@ e2e/         browser tests
 Roles decide what the menu shows (`src/lib/roles.ts`), but only to hide what
 would be refused: the API checks every request itself.
 
+## Deploying
+
+The dashboard is a static site on Cloudflare Pages (project `satmart-dashboard`).
+With the three public `VITE_` values set in the shell:
+
+```bash
+scripts/deploy.sh preview
+```
+
+builds a test copy at `https://preview.satmart-dashboard.pages.dev`, and
+
+```bash
+scripts/deploy.sh
+```
+
+replaces the live dashboard at `https://satmart-dashboard.pages.dev`. The API's
+`CORS_ORIGINS` must list whichever of these addresses is in use. The script
+type-checks and runs the unit tests first, and asks you to log in to Cloudflare
+the first time.
+
 ## Not here yet
 
 - Browser push notifications. The bell and the "new order" message work by
   asking the API every 20 seconds while the dashboard is open.
-- Hosting and a deploy workflow.
