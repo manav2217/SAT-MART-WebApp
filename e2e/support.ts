@@ -54,7 +54,7 @@ export type Shop = {
 
 /** Everything the shop holds, emptied before each test file. Only ever the local database. */
 const RESET_SQL = `
-TRUNCATE app.order_events, app.order_items, app.payments, app.orders, app.order_counters,
+TRUNCATE app.refunds, app.order_events, app.order_items, app.payments, app.orders, app.order_counters,
   app.staff_notices, app.outbox_events, app.device_tokens, app.app_errors,
   app.sync_runs, app.agent_keys, app.banners, app.items, app.categories,
   app.invitations, app.memberships, app.addresses, app.users;
