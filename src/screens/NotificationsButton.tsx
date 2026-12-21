@@ -7,6 +7,7 @@ import { LIVE } from '../app/shop'
 import { ago } from '../lib/format'
 import { Button, Empty, IconButton } from '../ui/kit'
 import { useToast } from '../ui/toast'
+import { t } from '../i18n'
 
 /** The bell: the shop's notification list, and a pop-up message when a new one arrives. */
 export function NotificationsButton() {
@@ -56,7 +57,7 @@ export function NotificationsButton() {
       const orderId = newest.order_id
       toast.done(
         [newest.title, newest.body].filter(Boolean).join(' · '),
-        orderId ? { label: 'View', run: () => openOrder(orderId) } : undefined,
+        orderId ? { label: t('View'), run: () => openOrder(orderId) } : undefined,
       )
       void queryClient.invalidateQueries({ queryKey: ['shop', 'orders'] })
       void queryClient.invalidateQueries({ queryKey: ['shop', 'stats'] })
@@ -68,7 +69,7 @@ export function NotificationsButton() {
   return (
     <div className="relative">
       <IconButton
-        label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+        label={unread ? t('Notifications, {n} unread', { n: unread }) : t('Notifications')}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -83,20 +84,20 @@ export function NotificationsButton() {
         <>
           <button
             type="button"
-            aria-label="Close notifications"
+            aria-label={t('Close notifications')}
             className="fixed inset-0 z-20 cursor-default"
             onClick={() => setOpen(false)}
           />
           <div className="absolute right-0 z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-line bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-line px-4 py-2">
-              <h2 className="text-base font-bold">Notifications</h2>
+              <h2 className="text-base font-bold">{t('Notifications')}</h2>
               <Button
                 variant="ghost"
                 disabled={unread === 0}
                 busy={markRead.isPending}
                 onClick={() => markRead.mutate()}
               >
-                Mark all read
+                {t('Mark all read')}
               </Button>
             </div>
             {notices.data?.items.length ? (
@@ -119,7 +120,9 @@ export function NotificationsButton() {
                 ))}
               </ul>
             ) : (
-              <Empty title="Nothing yet">New orders and cancellations show up here.</Empty>
+              <Empty title={t('Nothing yet')}>
+                {t('New orders and cancellations show up here.')}
+              </Empty>
             )}
           </div>
         </>

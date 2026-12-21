@@ -6,6 +6,7 @@ import { ApiError, setTokenSource } from './api/client'
 import './app.css'
 import { router } from './app/router'
 import { buildAuth } from './auth'
+import { LanguageRoot } from './i18n'
 import { AuthProvider } from './auth/context'
 import { rememberInviteCode } from './lib/invite'
 import { ToastProvider } from './ui/toast'
@@ -42,9 +43,11 @@ try {
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <AuthProvider auth={auth}>
-          <ToastProvider>
-            <RouterProvider router={router} />
-          </ToastProvider>
+          <LanguageRoot>
+            <ToastProvider>
+              <RouterProvider router={router} />
+            </ToastProvider>
+          </LanguageRoot>
         </AuthProvider>
       </QueryClientProvider>
     </StrictMode>,

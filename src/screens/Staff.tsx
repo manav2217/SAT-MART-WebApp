@@ -20,6 +20,7 @@ import {
   TextField,
 } from '../ui/kit'
 import { useToast } from '../ui/toast'
+import { t } from '../i18n'
 
 const ROLES: Role[] = ['owner', 'manager', 'staff', 'delivery']
 
@@ -51,7 +52,7 @@ export function Staff() {
         }),
       ),
     onSuccess: (member) => {
-      toast.done(`Role changed to ${ROLE_LABEL[member.role]}`)
+      toast.done(t('Role changed to {role}', { role: t(ROLE_LABEL[member.role]) }))
       return refresh()
     },
     onError: toast.failed,
@@ -64,7 +65,7 @@ export function Staff() {
         }),
       ),
     onSuccess: () => {
-      toast.done('Access removed')
+      toast.done(t('Access removed'))
       return refresh()
     },
     onError: toast.failed,
@@ -82,10 +83,13 @@ export function Staff() {
 
   return (
     <>
-      <PageHeader title="Staff" subtitle="Who can use this dashboard, and what they can do.">
+      <PageHeader
+        title={t('Staff')}
+        subtitle={t('Who can use this dashboard, and what they can do.')}
+      >
         {manage && (
           <Button variant="primary" onClick={() => setInviting(true)}>
-            <UserPlus className="size-4" aria-hidden /> Invite
+            <UserPlus className="size-4" aria-hidden /> {t('Invite')}
           </Button>
         )}
       </PageHeader>
@@ -101,7 +105,7 @@ export function Staff() {
           <ul className="divide-y divide-line">
             {members.data.map((member) => {
               const self = member.user_id === me.data?.id
-              const name = member.full_name ?? member.email ?? member.phone ?? 'No name yet'
+              const name = member.full_name ?? member.email ?? member.phone ?? t('No name yet')
               return (
                 <li key={member.user_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                   <span className="flex size-10 items-center justify-center rounded-full bg-mint font-bold text-evergreen">
@@ -109,7 +113,7 @@ export function Staff() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">
-                      {name} {self && <span className="text-muted">(you)</span>}
+                      {name} {self && <span className="text-muted">{t('(you)')}</span>}
                     </span>
                     <span className="block truncate text-xs text-muted">
                       {[member.full_name ? member.email : null, member.phone]
@@ -120,7 +124,7 @@ export function Staff() {
                   {manage && !self ? (
                     <>
                       <select
-                        aria-label={`Role of ${name}`}
+                        aria-label={t('Role of {name}', { name })}
                         value={member.role}
                         disabled={changeRole.isPending}
                         onChange={(event) =>
@@ -133,7 +137,7 @@ export function Staff() {
                       >
                         {ROLES.map((role) => (
                           <option key={role} value={role}>
-                            {ROLE_LABEL[role]}
+                            {t(ROLE_LABEL[role])}
                           </option>
                         ))}
                       </select>
@@ -142,17 +146,19 @@ export function Staff() {
                         busy={remove.isPending && remove.variables === member.user_id}
                         onClick={() => {
                           if (
-                            window.confirm(`Remove ${name}? They will lose their staff access.`)
+                            window.confirm(
+                              t('Remove {name}? They will lose their staff access.', { name }),
+                            )
                           ) {
                             remove.mutate(member.user_id)
                           }
                         }}
                       >
-                        Remove
+                        {t('Remove')}
                       </Button>
                     </>
                   ) : (
-                    <Badge tone="good">{ROLE_LABEL[member.role]}</Badge>
+                    <Badge tone="good">{t(ROLE_LABEL[member.role])}</Badge>
                   )}
                 </li>
               )
@@ -163,7 +169,7 @@ export function Staff() {
 
       {manage && (
         <>
-          <h2 className="mb-2 mt-6 text-lg font-bold">Waiting to join</h2>
+          <h2 className="mb-2 mt-6 text-lg font-bold">{t('Waiting to join')}</h2>
           <Card>
             {invitations.isPending ? (
               <Spinner />
@@ -172,9 +178,10 @@ export function Staff() {
                 <ErrorNote error={invitations.error} onRetry={() => void invitations.refetch()} />
               </div>
             ) : invitations.data.length === 0 ? (
-              <Empty title="Nobody is waiting">
-                Invite someone by email, then send them the link you get. They sign in with that
-                address and accept.
+              <Empty title={t('Nobody is waiting')}>
+                {t(
+                  'Invite someone by email, then send them the link you get. They sign in with that address and accept.',
+                )}
               </Empty>
             ) : (
               <ul className="divide-y divide-line">
@@ -183,14 +190,17 @@ export function Staff() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{invitation.email}</span>
                       <span className="block text-xs text-muted">
-                        As {ROLE_LABEL[invitation.role]} · valid until {when(invitation.expires_at)}
+                        {t('As {role} · valid until {when}', {
+                          role: t(ROLE_LABEL[invitation.role]),
+                          when: when(invitation.expires_at),
+                        })}
                       </span>
                     </span>
                     <Button
                       busy={cancel.isPending && cancel.variables === invitation.id}
                       onClick={() => cancel.mutate(invitation.id)}
                     >
-                      Cancel invitation
+                      {t('Cancel invitation')}
                     </Button>
                   </li>
                 ))}
@@ -225,15 +235,17 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
   })
   if (sent) {
     return (
-      <Dialog title="Send this link" onClose={onClose}>
+      <Dialog title={t('Send this link')} onClose={onClose}>
         <div className="space-y-4">
           <p>
-            Send this link to <strong>{sent.email}</strong>, for example on WhatsApp. They open it,
-            sign in with that address and accept. It is shown only now; if it is lost, invite them
-            again.
+            {t('Send this link to this person, for example on WhatsApp:')}{' '}
+            <strong>{sent.email}</strong>.{' '}
+            {t(
+              'They open it, sign in with that address and accept. It is shown only now; if it is lost, invite them again.',
+            )}
           </p>
           <TextField
-            label="Invitation link"
+            label={t('Invitation link')}
             readOnly
             value={sent.link}
             onFocus={(e) => e.target.select()}
@@ -242,15 +254,15 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
             <Button
               onClick={() =>
                 void navigator.clipboard.writeText(sent.link).then(
-                  () => toast.done('Link copied'),
-                  () => toast.done('Select the link and copy it'),
+                  () => toast.done(t('Link copied')),
+                  () => toast.done(t('Select the link and copy it')),
                 )
               }
             >
-              Copy link
+              {t('Copy link')}
             </Button>
             <Button variant="primary" onClick={onClose}>
-              Done
+              {t('Done')}
             </Button>
           </DialogActions>
         </div>
@@ -258,7 +270,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
     )
   }
   return (
-    <Dialog title="Invite someone" onClose={onClose}>
+    <Dialog title={t('Invite someone')} onClose={onClose}>
       <form
         className="space-y-4"
         onSubmit={(event: SyntheticEvent) => {
@@ -267,29 +279,31 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
         }}
       >
         <TextField
-          label="Email"
+          label={t('Email')}
           type="email"
           required
-          hint="No email is sent. Next you get a link to send them; they sign in with this address."
+          hint={t(
+            'No email is sent. Next you get a link to send them; they sign in with this address.',
+          )}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
         <SelectField
-          label="Role"
-          hint={ROLE_HELP[role]}
+          label={t('Role')}
+          hint={t(ROLE_HELP[role])}
           value={role}
           onChange={(event) => setRole(event.target.value as Role)}
         >
           {ROLES.map((value) => (
             <option key={value} value={value}>
-              {ROLE_LABEL[value]}
+              {t(ROLE_LABEL[value])}
             </option>
           ))}
         </SelectField>
         <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" busy={invite.isPending}>
-            Invite
+            {t('Invite')}
           </Button>
         </DialogActions>
       </form>

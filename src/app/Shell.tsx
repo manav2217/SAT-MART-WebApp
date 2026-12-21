@@ -18,22 +18,24 @@ import {
 import { useState, type SyntheticEvent } from 'react'
 import { api, unwrap } from '../api/client'
 import { useAuth } from '../auth/context'
+import { msg, t } from '../i18n'
 import { ROLE_LABEL, type Ability } from '../lib/roles'
 import { NotificationsButton } from '../screens/NotificationsButton'
 import { Button, Dialog, DialogActions, ErrorNote, Spinner, TextField } from '../ui/kit'
+import { LanguageSwitch } from '../ui/LanguageSwitch'
 import { useToast } from '../ui/toast'
 import { LIVE, StaffContext, staffFrom, useMe, useStaff, useStaffRole } from './shop'
 
 const SECTIONS = [
-  { to: '/overview', label: 'Overview', icon: LayoutDashboard, needs: 'stats' },
-  { to: '/orders', label: 'Orders', icon: ReceiptText, needs: 'orders' },
-  { to: '/items', label: 'Items', icon: Package, needs: 'catalogue' },
-  { to: '/categories', label: 'Categories', icon: Shapes, needs: 'catalogue' },
-  { to: '/banners', label: 'Banners', icon: Images, needs: 'catalogue' },
-  { to: '/staff', label: 'Staff', icon: Users, needs: 'members' },
-  { to: '/sync', label: 'Sync', icon: RefreshCw, needs: 'sync' },
-  { to: '/settings', label: 'Settings', icon: Settings, needs: 'settings' },
-  { to: '/deliveries', label: 'Deliveries', icon: Bike, needs: 'deliveries' },
+  { to: '/overview', label: msg('Overview'), icon: LayoutDashboard, needs: 'stats' },
+  { to: '/orders', label: msg('Orders'), icon: ReceiptText, needs: 'orders' },
+  { to: '/items', label: msg('Items'), icon: Package, needs: 'catalogue' },
+  { to: '/categories', label: msg('Categories'), icon: Shapes, needs: 'catalogue' },
+  { to: '/banners', label: msg('Banners'), icon: Images, needs: 'catalogue' },
+  { to: '/staff', label: msg('Staff'), icon: Users, needs: 'members' },
+  { to: '/sync', label: msg('Sync'), icon: RefreshCw, needs: 'sync' },
+  { to: '/settings', label: msg('Settings'), icon: Settings, needs: 'settings' },
+  { to: '/deliveries', label: msg('Deliveries'), icon: Bike, needs: 'deliveries' },
 ] as const satisfies { to: string; label: string; icon: LucideIcon; needs: Ability }[]
 
 /** Checks the person is staff, then draws the frame. Anyone else goes to "/" to join. */
@@ -71,7 +73,7 @@ function Frame() {
   const newOrders = stats.data?.new_orders ?? 0
 
   const nav = (
-    <nav aria-label="Sections" className="flex flex-col gap-1 p-3">
+    <nav aria-label={t('Sections')} className="flex flex-col gap-1 p-3">
       {shown.map((section) => (
         <Link
           key={section.to}
@@ -81,10 +83,10 @@ function Frame() {
           activeProps={{ className: 'bg-mint font-bold text-evergreen hover:bg-mint' }}
         >
           <section.icon className="size-5" aria-hidden />
-          <span className="flex-1">{section.label}</span>
+          <span className="flex-1">{t(section.label)}</span>
           {section.to === '/orders' && newOrders > 0 && (
             <span
-              aria-label={`${newOrders} new`}
+              aria-label={t('{n} new', { n: newOrders })}
               className="rounded-full bg-turmeric px-2 text-xs font-bold text-ink"
             >
               {newOrders}
@@ -105,7 +107,7 @@ function Frame() {
         <div className="fixed inset-0 z-40 lg:hidden">
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={t('Close menu')}
             className="absolute inset-0 bg-slate-900/40"
             onClick={() => setMenuOpen(false)}
           />
@@ -120,7 +122,7 @@ function Frame() {
           {shown.length > 1 && (
             <button
               type="button"
-              aria-label="Menu"
+              aria-label={t('Menu')}
               className="rounded-full p-2 text-muted hover:bg-mint lg:hidden"
               onClick={() => setMenuOpen(!menuOpen)}
             >
@@ -129,6 +131,7 @@ function Frame() {
           )}
           <span className="font-semibold text-evergreen lg:hidden">{staff.shopName}</span>
           <div className="flex-1" />
+          <LanguageSwitch />
           {staff.can('orders') && <NotificationsButton />}
           <Account />
         </header>
@@ -161,7 +164,7 @@ function Account() {
     <div className="relative">
       <button
         type="button"
-        aria-label="Account"
+        aria-label={t('Account')}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className="flex size-10 items-center justify-center rounded-full bg-mint font-bold text-evergreen"
@@ -172,22 +175,22 @@ function Account() {
         <>
           <button
             type="button"
-            aria-label="Close account menu"
+            aria-label={t('Close account menu')}
             className="fixed inset-0 z-20 cursor-default"
             onClick={() => setOpen(false)}
           />
           <div className="absolute right-0 z-30 mt-2 w-64 rounded-xl border border-line bg-white p-1 text-sm shadow-xl">
             <p className="px-3 py-2 text-muted">
-              <span className="block truncate font-semibold text-ink">{who || 'Signed in'}</span>
-              {ROLE_LABEL[staff.role]} · {staff.shopName}
+              <span className="block truncate font-semibold text-ink">{who || t('Signed in')}</span>
+              {t(ROLE_LABEL[staff.role])} · {staff.shopName}
             </p>
             {(
               [
-                ['Change your name', () => setDialog('name')],
+                [t('Change your name'), () => setDialog('name')],
                 ...(auth.kind === 'supabase'
-                  ? ([['Change password', () => setDialog('password')]] as const)
+                  ? ([[t('Change password'), () => setDialog('password')]] as const)
                   : []),
-                ['Sign out', () => void auth.signOut()],
+                [t('Sign out'), () => void auth.signOut()],
               ] as const
             ).map(([label, run]) => (
               <button
@@ -221,13 +224,13 @@ function NameDialog({ current, onClose }: { current: string; onClose: () => void
     mutationFn: () => unwrap(api.PATCH('/v1/me', { body: { full_name: name.trim() || null } })),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['me'] })
-      toast.done('Name saved')
+      toast.done(t('Name saved'))
       onClose()
     },
     onError: toast.failed,
   })
   return (
-    <Dialog title="Your name" onClose={onClose}>
+    <Dialog title={t('Your name')} onClose={onClose}>
       <form
         onSubmit={(event: SyntheticEvent) => {
           event.preventDefault()
@@ -235,16 +238,16 @@ function NameDialog({ current, onClose }: { current: string; onClose: () => void
         }}
       >
         <TextField
-          label="Name"
-          hint="Shown to the other staff."
+          label={t('Name')}
+          hint={t('Shown to the other staff.')}
           maxLength={200}
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
         <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" busy={save.isPending}>
-            Save
+            {t('Save')}
           </Button>
         </DialogActions>
       </form>
@@ -261,13 +264,13 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
   const save = useMutation({
     mutationFn: () => auth.changePassword(password),
     onSuccess: () => {
-      toast.done('Password changed')
+      toast.done(t('Password changed'))
       onClose()
     },
     onError: toast.failed,
   })
   return (
-    <Dialog title="Change password" onClose={onClose}>
+    <Dialog title={t('Change password')} onClose={onClose}>
       <form
         className="space-y-3"
         onSubmit={(event: SyntheticEvent) => {
@@ -276,7 +279,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
         }}
       >
         <TextField
-          label="New password"
+          label={t('New password')}
           type="password"
           autoComplete="new-password"
           required
@@ -285,18 +288,18 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
           onChange={(event) => setPassword(event.target.value)}
         />
         <TextField
-          label="Type it again"
+          label={t('Type it again')}
           type="password"
           autoComplete="new-password"
           required
-          error={mismatch ? 'The two do not match.' : null}
+          error={mismatch ? t('The two do not match.') : null}
           value={again}
           onChange={(event) => setAgain(event.target.value)}
         />
         <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" busy={save.isPending} disabled={mismatch}>
-            Change password
+            {t('Change password')}
           </Button>
         </DialogActions>
       </form>

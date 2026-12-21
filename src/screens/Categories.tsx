@@ -19,6 +19,7 @@ import {
 } from '../ui/kit'
 import { useToast } from '../ui/toast'
 import { useCategories } from './Items'
+import { t } from '../i18n'
 
 type Category = components['schemas']['AdminCategory']
 
@@ -28,9 +29,9 @@ export function Categories() {
 
   return (
     <>
-      <PageHeader title="Categories" subtitle="A lower number shows first in the app.">
+      <PageHeader title={t('Categories')} subtitle={t('A lower number shows first in the app.')}>
         <Button variant="primary" onClick={() => setEditing('new')}>
-          <Plus className="size-4" aria-hidden /> New category
+          <Plus className="size-4" aria-hidden /> {t('New category')}
         </Button>
       </PageHeader>
       <Card>
@@ -41,8 +42,8 @@ export function Categories() {
             <ErrorNote error={categories.error} onRetry={() => void categories.refetch()} />
           </div>
         ) : categories.data.length === 0 ? (
-          <Empty title="No categories yet">
-            They are created by the first sync, or add one here.
+          <Empty title={t('No categories yet')}>
+            {t('They are created by the first sync, or add one here.')}
           </Empty>
         ) : (
           <ul className="divide-y divide-line">
@@ -60,11 +61,11 @@ export function Categories() {
                     <span className="block font-medium">{category.name}</span>
                     {category.external_id && (
                       <span className="block text-xs text-muted">
-                        Billing software group: {category.external_id}
+                        {t('Billing software group: {id}', { id: category.external_id })}
                       </span>
                     )}
                   </span>
-                  {!category.is_active && <Badge>Hidden</Badge>}
+                  {!category.is_active && <Badge>{t('Hidden')}</Badge>}
                 </button>
               </li>
             ))}
@@ -119,7 +120,7 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
             }),
           )
     },
-    onSuccess: () => done(category ? 'Category saved' : 'Category added'),
+    onSuccess: () => done(category ? t('Category saved') : t('Category added')),
     onError: toast.failed,
   })
   const remove = useMutation({
@@ -129,12 +130,12 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
           params: { path: { category_id: id } },
         }),
       ),
-    onSuccess: () => done('Category deleted'),
+    onSuccess: () => done(t('Category deleted')),
     onError: toast.failed,
   })
 
   return (
-    <Dialog title={category ? 'Edit category' : 'New category'} onClose={onClose}>
+    <Dialog title={category ? t('Edit category') : t('New category')} onClose={onClose}>
       <form
         className="space-y-4"
         onSubmit={(event: SyntheticEvent) => {
@@ -144,21 +145,21 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
       >
         <ImagePicker url={image.url} onUploaded={(uploaded) => setImage(uploaded)} />
         <TextField
-          label="Name shown in app"
+          label={t('Name shown in app')}
           required
           maxLength={200}
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
         <TextField
-          label="Sort order"
-          hint="Lower number shows first."
+          label={t('Sort order')}
+          hint={t('Lower number shows first.')}
           inputMode="numeric"
-          error={orderOk ? null : 'Enter a whole number'}
+          error={orderOk ? null : t('Enter a whole number')}
           value={order}
           onChange={(event) => setOrder(event.target.value)}
         />
-        <Switch label="Show in app" checked={active} onChange={setActive} />
+        <Switch label={t('Show in app')} checked={active} onChange={setActive} />
         <DialogActions>
           {category && (
             <Button
@@ -167,18 +168,22 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
               busy={remove.isPending}
               onClick={() => {
                 if (
-                  window.confirm(`Delete "${category.name}"? Its items stay, without a category.`)
+                  window.confirm(
+                    t('Delete "{name}"? Its items stay, without a category.', {
+                      name: category.name,
+                    }),
+                  )
                 ) {
                   remove.mutate(category.id)
                 }
               }}
             >
-              Delete
+              {t('Delete')}
             </Button>
           )}
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" busy={save.isPending}>
-            Save
+            {t('Save')}
           </Button>
         </DialogActions>
       </form>

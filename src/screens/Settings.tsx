@@ -14,6 +14,7 @@ import {
   TextField,
 } from '../ui/kit'
 import { useToast } from '../ui/toast'
+import { t } from '../i18n'
 
 type Rules = components['schemas']['ShopSettingsOut']
 
@@ -24,7 +25,7 @@ export function Settings() {
   })
   return (
     <>
-      <PageHeader title="Settings" subtitle="How the shop takes orders." />
+      <PageHeader title={t('Settings')} subtitle={t('How the shop takes orders.')} />
       {rules.isPending ? (
         <Spinner />
       ) : rules.isError ? (
@@ -48,6 +49,8 @@ function SettingsForm({ rules }: { rules: Rules }) {
   const [form, setForm] = useState({
     name: rules.name,
     is_open: rules.is_open,
+    opens: rules.opens_at.slice(0, 5),
+    closes: rules.closes_at.slice(0, 5),
     delivery_enabled: rules.delivery_enabled,
     pickup_enabled: rules.pickup_enabled,
     cod_enabled: rules.cod_enabled,
@@ -71,8 +74,15 @@ function SettingsForm({ rules }: { rules: Rules }) {
   const minutes = Number(form.window)
   const windowOk = Number.isInteger(minutes) && minutes >= 5 && minutes <= 120
   const nameOk = form.name.trim() !== ''
+  const hoursOk = form.opens !== '' && form.closes !== '' && form.opens !== form.closes
   const valid =
-    nameOk && fee !== null && minimum !== null && !freeAboveBad && pincodes !== null && windowOk
+    nameOk &&
+    hoursOk &&
+    fee !== null &&
+    minimum !== null &&
+    !freeAboveBad &&
+    pincodes !== null &&
+    windowOk
 
   const save = useMutation({
     mutationFn: () =>
@@ -81,6 +91,8 @@ function SettingsForm({ rules }: { rules: Rules }) {
           body: {
             name: form.name.trim(),
             is_open: form.is_open,
+            opens_at: form.opens,
+            closes_at: form.closes,
             delivery_enabled: form.delivery_enabled,
             pickup_enabled: form.pickup_enabled,
             cod_enabled: form.cod_enabled,
@@ -99,7 +111,7 @@ function SettingsForm({ rules }: { rules: Rules }) {
       queryClient.setQueryData(['shop', 'settings'], saved)
       // The name is shown in the frame, which reads it from the staff role.
       void queryClient.invalidateQueries({ queryKey: ['staff-role'] })
-      toast.done('Settings saved')
+      toast.done(t('Settings saved'))
     },
     onError: toast.failed,
   })
@@ -113,97 +125,128 @@ function SettingsForm({ rules }: { rules: Rules }) {
       }}
     >
       <Card className="space-y-4 p-5">
-        <h2 className="text-lg font-bold">Taking orders</h2>
+        <h2 className="text-lg font-bold">{t('Taking orders')}</h2>
         <TextField
-          label="Shop name"
-          hint="Shown in the customer app and on this dashboard."
+          label={t('Shop name')}
+          hint={t('Shown in the customer app and on this dashboard.')}
           required
           maxLength={200}
-          error={nameOk ? null : 'The shop needs a name.'}
+          error={nameOk ? null : t('The shop needs a name.')}
           value={form.name}
           onChange={(event) => set('name', event.target.value)}
         />
         <Switch
-          label="Shop is open"
-          hint="Off: customers can browse but not order."
+          label={t('Shop is open')}
+          hint={
+            <>
+              <span className="block">
+                {t(
+                  "Off: stops taking orders (a holiday, an event, or any reason the shop is closed for a while). Customers can look at the items but can't order.",
+                )}
+              </span>
+              <span className="block">
+                {t('On: customers can order at any time, whatever the opening and closing times.')}
+              </span>
+            </>
+          }
           checked={form.is_open}
           onChange={(checked) => set('is_open', checked)}
         />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            label={t('Opens at')}
+            type="time"
+            required
+            value={form.opens}
+            onChange={(event) => set('opens', event.target.value)}
+          />
+          <TextField
+            label={t('Closes at')}
+            type="time"
+            required
+            error={hoursOk ? null : t('Opening and closing times must differ')}
+            value={form.closes}
+            onChange={(event) => set('closes', event.target.value)}
+          />
+        </div>
         <Switch
-          label="Home delivery"
+          label={t('Home delivery')}
           checked={form.delivery_enabled}
           onChange={(checked) => set('delivery_enabled', checked)}
         />
         <Switch
-          label="Shop pickup"
+          label={t('Shop pickup')}
           checked={form.pickup_enabled}
           onChange={(checked) => set('pickup_enabled', checked)}
         />
         <Switch
-          label="Cash on delivery / pay at the shop"
+          label={t('Cash on delivery / pay at the shop')}
           checked={form.cod_enabled}
           onChange={(checked) => set('cod_enabled', checked)}
         />
         <Switch
-          label="Online payment"
+          label={t('Online payment')}
           checked={form.online_payment_enabled}
           onChange={(checked) => set('online_payment_enabled', checked)}
         />
         <TextField
-          label="Minutes to pay online"
-          hint="An unpaid online order is cancelled after this long (5 to 120)."
+          label={t('Minutes to pay online')}
+          hint={t('An unpaid online order is cancelled after this long (5 to 120).')}
           inputMode="numeric"
-          error={windowOk ? null : 'Enter a whole number from 5 to 120'}
+          error={windowOk ? null : t('Enter a whole number from 5 to 120')}
           value={form.window}
           onChange={(event) => set('window', event.target.value)}
         />
       </Card>
 
       <Card className="space-y-4 p-5">
-        <h2 className="text-lg font-bold">Delivery and charges</h2>
+        <h2 className="text-lg font-bold">{t('Delivery and charges')}</h2>
         <TextField
-          label="Delivery fee ₹"
+          label={t('Delivery fee ₹')}
           inputMode="decimal"
-          error={fee === null ? 'Enter an amount like 20' : null}
+          error={fee === null ? t('Enter an amount like 20') : null}
           value={form.fee}
           onChange={(event) => set('fee', event.target.value)}
         />
         <TextField
-          label="Free delivery above ₹"
-          hint="Blank: the fee always applies."
+          label={t('Free delivery above ₹')}
+          hint={t('Blank: the fee always applies.')}
           inputMode="decimal"
-          error={freeAboveBad ? 'Enter an amount like 500' : null}
+          error={freeAboveBad ? t('Enter an amount like 500') : null}
           value={form.freeAbove}
           onChange={(event) => set('freeAbove', event.target.value)}
         />
         <TextField
-          label="Minimum order ₹"
+          label={t('Minimum order ₹')}
           inputMode="decimal"
-          error={minimum === null ? 'Enter an amount like 100' : null}
+          error={minimum === null ? t('Enter an amount like 100') : null}
           value={form.minimum}
           onChange={(event) => set('minimum', event.target.value)}
         />
         <TextArea
-          label="Delivery pincodes"
-          hint="Separate with commas, e.g. 380015, 380051. Blank: deliver everywhere."
-          error={pincodes === null ? 'Each pincode is 6 digits' : null}
+          label={t('Delivery pincodes')}
+          placeholder={t(
+            'Home delivery only to these pincodes, for example: 380015, 380051, 380054. Customers elsewhere can still pick up from the shop.',
+          )}
+          hint={t('Separate with commas. Leave blank to deliver to every pincode.')}
+          error={pincodes === null ? t('Each pincode is 6 digits') : null}
           value={form.pincodes}
           onChange={(event) => set('pincodes', event.target.value)}
         />
       </Card>
 
       <Card className="space-y-4 p-5 lg:col-span-2">
-        <h2 className="text-lg font-bold">Shown to customers</h2>
+        <h2 className="text-lg font-bold">{t('Shown to customers')}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
-            label="Phone"
+            label={t('Phone')}
             type="tel"
             maxLength={32}
             value={form.phone}
             onChange={(event) => set('phone', event.target.value)}
           />
           <TextField
-            label="Shop address"
+            label={t('Shop address')}
             maxLength={500}
             value={form.address}
             onChange={(event) => set('address', event.target.value)}
@@ -213,7 +256,7 @@ function SettingsForm({ rules }: { rules: Rules }) {
 
       <div className="lg:col-span-2">
         <Button type="submit" variant="primary" busy={save.isPending} disabled={!valid}>
-          Save settings
+          {t('Save settings')}
         </Button>
       </div>
     </form>

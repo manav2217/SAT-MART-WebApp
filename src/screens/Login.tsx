@@ -1,5 +1,7 @@
 import { useState, type SyntheticEvent } from 'react'
 import { useAuth } from '../auth/context'
+import { t } from '../i18n'
+import { LanguageSwitch } from '../ui/LanguageSwitch'
 import { Button, Card, TextField } from '../ui/kit'
 
 export function Login() {
@@ -21,14 +23,14 @@ export function Login() {
       if (creating) {
         const mustConfirm = await auth.signUp(email.trim(), password)
         if (mustConfirm) {
-          setNote('Check your email and open the link we sent, then sign in here.')
+          setNote(t('Check your email and open the link we sent, then sign in here.'))
           setCreating(false)
         }
       } else {
         await auth.signIn(email.trim(), password)
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not sign in.')
+      setError(caught instanceof Error ? t(caught.message) : t('Could not sign in.'))
     } finally {
       setBusy(false)
     }
@@ -37,12 +39,13 @@ export function Login() {
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-sm p-6">
+        <LanguageSwitch className="ml-auto w-fit" />
         <img src="/brand/lockup_vertical.png" alt="SAT MART" className="mx-auto h-44" />
-        <h1 className="mt-2 text-center text-lg font-bold">Shop dashboard</h1>
+        <h1 className="mt-2 text-center text-lg font-bold">{t('Shop dashboard')}</h1>
         <form onSubmit={submit} className="mt-6 space-y-3">
           {!local && (
             <TextField
-              label="Email"
+              label={t('Email')}
               type="email"
               autoComplete="email"
               required
@@ -51,7 +54,7 @@ export function Login() {
             />
           )}
           <TextField
-            label={local ? 'Development token' : 'Password'}
+            label={local ? 'Development token' : t('Password')}
             type="password"
             autoComplete={creating ? 'new-password' : 'current-password'}
             required
@@ -60,7 +63,7 @@ export function Login() {
               local
                 ? 'From `npm run dev:token -- <user>`. Local development only.'
                 : creating
-                  ? 'At least 8 characters.'
+                  ? t('At least 8 characters.')
                   : undefined
             }
             value={password}
@@ -77,12 +80,12 @@ export function Login() {
             </p>
           )}
           <Button type="submit" variant="primary" busy={busy} className="w-full">
-            {creating ? 'Create login' : 'Sign in'}
+            {creating ? t('Create login') : t('Sign in')}
           </Button>
         </form>
         {!local && (
           <p className="mt-4 text-center text-sm text-muted">
-            {creating ? 'Already have a login?' : 'Invited to the staff?'}{' '}
+            {creating ? t('Already have a login?') : t('Invited to the staff?')}{' '}
             <button
               type="button"
               className="font-semibold text-teal hover:underline"
@@ -91,7 +94,7 @@ export function Login() {
                 setError(null)
               }}
             >
-              {creating ? 'Sign in' : 'Create your login'}
+              {creating ? t('Sign in') : t('Create your login')}
             </button>
           </p>
         )}

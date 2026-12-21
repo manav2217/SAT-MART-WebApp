@@ -21,6 +21,7 @@ import {
   TextField,
 } from '../ui/kit'
 import { useToast } from '../ui/toast'
+import { t } from '../i18n'
 
 type Item = components['schemas']['AdminItem']
 type Show = 'all' | 'hidden' | 'offers'
@@ -65,9 +66,9 @@ export function Items() {
 
   return (
     <>
-      <PageHeader title="Items">
+      <PageHeader title={t('Items')}>
         <Button variant="primary" onClick={() => setEditing('new')}>
-          <Plus className="size-4" aria-hidden /> Add item
+          <Plus className="size-4" aria-hidden /> {t('Add item')}
         </Button>
       </PageHeader>
 
@@ -83,8 +84,8 @@ export function Items() {
           <Search className="absolute left-3 top-2.5 size-5 text-faint" aria-hidden />
           <input
             type="search"
-            aria-label="Search items"
-            placeholder="Name or barcode"
+            aria-label={t('Search items')}
+            placeholder={t('Name or barcode')}
             value={typed}
             onChange={(event) => {
               setTyped(event.target.value)
@@ -94,12 +95,12 @@ export function Items() {
           />
         </form>
         <select
-          aria-label="Category"
+          aria-label={t('Category')}
           value={categoryId}
           onChange={(event) => setCategoryId(event.target.value)}
           className="h-10 rounded-full border border-line bg-white px-3 text-sm"
         >
-          <option value="">All categories</option>
+          <option value="">{t('All categories')}</option>
           {(categories.data ?? []).map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
@@ -108,9 +109,9 @@ export function Items() {
         </select>
         {(
           [
-            ['all', 'All'],
-            ['offers', 'Offers'],
-            ['hidden', 'Hidden'],
+            ['all', t('All')],
+            ['offers', t('Offers')],
+            ['hidden', t('Hidden')],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -137,8 +138,8 @@ export function Items() {
             <ErrorNote error={items.error} onRetry={() => void items.refetch()} />
           </div>
         ) : rows.length === 0 ? (
-          <Empty title="No items found">
-            Items arrive from the billing software at the next sync, or add one here.
+          <Empty title={t('No items found')}>
+            {t('Items arrive from the billing software at the next sync, or add one here.')}
           </Empty>
         ) : (
           <ul className="divide-y divide-line">
@@ -153,7 +154,7 @@ export function Items() {
                     {item.image_url ? (
                       <img src={item.image_url} alt="" className="size-full object-cover" />
                     ) : (
-                      'No photo'
+                      t('No photo')
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -162,20 +163,20 @@ export function Items() {
                       {[
                         item.unit,
                         item.brand,
-                        item.category_id ? categoryName.get(item.category_id) : 'No category',
+                        item.category_id ? categoryName.get(item.category_id) : t('No category'),
                       ]
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
                   </span>
                   <span className="hidden flex-wrap justify-end gap-1 sm:flex">
-                    {item.discontinued && <Badge tone="bad">Gone from billing</Badge>}
-                    {!item.is_active && <Badge>Hidden</Badge>}
-                    {item.is_featured && <Badge tone="warn">Offer</Badge>}
-                    {Number(item.stock) <= 0 && <Badge tone="bad">Out of stock</Badge>}
+                    {item.discontinued && <Badge tone="bad">{t('Gone from billing')}</Badge>}
+                    {!item.is_active && <Badge>{t('Hidden')}</Badge>}
+                    {item.is_featured && <Badge tone="warn">{t('Offer')}</Badge>}
+                    {Number(item.stock) <= 0 && <Badge tone="bad">{t('Out of stock')}</Badge>}
                   </span>
                   <span className="w-20 text-right text-sm text-muted">
-                    Stock {qty(item.stock)}
+                    {t('Stock {n}', { n: qty(item.stock) })}
                   </span>
                   <span className="w-20 text-right font-semibold">{rupees(item.price_paise)}</span>
                 </button>
@@ -186,7 +187,7 @@ export function Items() {
         {items.hasNextPage && (
           <div className="border-t border-line p-3 text-center">
             <Button busy={items.isFetchingNextPage} onClick={() => void items.fetchNextPage()}>
-              Show more
+              {t('Show more')}
             </Button>
           </div>
         )}
@@ -271,7 +272,7 @@ function ItemDialog({
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['shop', 'items'] })
-      toast.done(item ? 'Item saved' : 'Item added')
+      toast.done(item ? t('Item saved') : t('Item added'))
       onClose()
     },
     onError: toast.failed,
@@ -279,7 +280,7 @@ function ItemDialog({
   const valid = form.name.trim() !== '' && price !== null && mrp !== null && stockOk
 
   return (
-    <Dialog title={item ? 'Edit item' : 'Add item'} wide onClose={onClose}>
+    <Dialog title={item ? t('Edit item') : t('Add item')} wide onClose={onClose}>
       <form
         className="space-y-4"
         onSubmit={(event: SyntheticEvent) => {
@@ -289,8 +290,9 @@ function ItemDialog({
       >
         {synced && (
           <p className="rounded-lg bg-mint px-3 py-2 text-sm text-evergreen">
-            This item comes from the billing software. Its name, price and stock are changed there;
-            the rest is yours to set.
+            {t(
+              'This item comes from the billing software. Its name, price and stock are changed there; the rest is yours to set.',
+            )}
           </p>
         )}
         <ImagePicker
@@ -300,7 +302,7 @@ function ItemDialog({
           }
         />
         <TextField
-          label="Name"
+          label={t('Name')}
           required
           maxLength={300}
           disabled={synced}
@@ -309,33 +311,33 @@ function ItemDialog({
         />
         <div className="grid gap-4 sm:grid-cols-3">
           <TextField
-            label="Selling price ₹"
+            label={t('Selling price ₹')}
             inputMode="decimal"
             required
             disabled={synced}
-            error={form.price && price === null ? 'Enter an amount like 27.50' : null}
+            error={form.price && price === null ? t('Enter an amount like 27.50') : null}
             value={form.price}
             onChange={(event) => set('price', event.target.value)}
           />
           <TextField
-            label="MRP ₹"
+            label={t('MRP ₹')}
             inputMode="decimal"
             disabled={synced}
-            hint="Blank: same as the price."
-            error={form.mrp && mrp === null ? 'Enter an amount like 30' : null}
+            hint={t('Blank: same as the price.')}
+            error={form.mrp && mrp === null ? t('Enter an amount like 30') : null}
             value={form.mrp}
             onChange={(event) => set('mrp', event.target.value)}
           />
           <TextField
-            label="Stock"
+            label={t('Stock')}
             inputMode="decimal"
             disabled={synced}
-            error={stockOk ? null : 'Enter a number'}
+            error={stockOk ? null : t('Enter a number')}
             value={form.stock}
             onChange={(event) => set('stock', event.target.value)}
           />
           <TextField
-            label="Pack size"
+            label={t('Pack size')}
             placeholder="500 g"
             maxLength={50}
             disabled={synced}
@@ -343,14 +345,14 @@ function ItemDialog({
             onChange={(event) => set('unit', event.target.value)}
           />
           <TextField
-            label="Brand"
+            label={t('Brand')}
             maxLength={200}
             disabled={synced}
             value={form.brand}
             onChange={(event) => set('brand', event.target.value)}
           />
           <TextField
-            label="Barcode"
+            label={t('Barcode')}
             maxLength={64}
             disabled={synced}
             value={form.barcode}
@@ -358,11 +360,11 @@ function ItemDialog({
           />
         </div>
         <SelectField
-          label="Category"
+          label={t('Category')}
           value={form.category_id}
           onChange={(event) => set('category_id', event.target.value)}
         >
-          <option value="">None</option>
+          <option value="">{t('None')}</option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
@@ -370,25 +372,25 @@ function ItemDialog({
           ))}
         </SelectField>
         <TextArea
-          label="Description shown in app"
+          label={t('Description shown in app')}
           maxLength={2000}
           value={form.description}
           onChange={(event) => set('description', event.target.value)}
         />
         <Switch
-          label="Visible in customer app"
+          label={t('Visible in customer app')}
           checked={form.is_active}
           onChange={(checked) => set('is_active', checked)}
         />
         <Switch
-          label='Show in "Best offers"'
+          label={t('Show in "Best offers"')}
           checked={form.is_featured}
           onChange={(checked) => set('is_featured', checked)}
         />
         <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" busy={save.isPending} disabled={!valid}>
-            Save
+            {t('Save')}
           </Button>
         </DialogActions>
       </form>

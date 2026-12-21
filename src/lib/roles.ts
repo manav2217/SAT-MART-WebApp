@@ -1,4 +1,5 @@
 import type { components } from '../api/schema'
+import { msg } from '../i18n'
 
 export type Role = components['schemas']['Role']
 
@@ -22,15 +23,15 @@ export function can(role: Role, ability: Ability): boolean {
 }
 
 export const ROLE_LABEL: Record<Role, string> = {
-  owner: 'Owner',
-  manager: 'Manager',
-  staff: 'Staff',
-  delivery: 'Delivery',
+  owner: msg('Owner'),
+  manager: msg('Manager'),
+  staff: msg('Staff'),
+  delivery: msg('Delivery'),
 }
 
 export const ROLE_HELP: Record<Role, string> = {
-  owner: 'Everything, including staff and sync keys',
-  manager: 'Orders, catalogue, settings and refunds',
-  staff: 'Orders and catalogue',
-  delivery: 'Only the delivery screen',
+  owner: msg('Everything, including staff and sync keys'),
+  manager: msg('Orders, catalogue, settings and refunds'),
+  staff: msg('Orders and catalogue'),
+  delivery: msg('Only the delivery screen'),
 }

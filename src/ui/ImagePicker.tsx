@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { uploadImage } from '../api/client'
 import { Button } from './kit'
 import { useToast } from './toast'
+import { t } from '../i18n'
 
 const MAX_BYTES = 5 * 1024 * 1024
 
@@ -23,7 +24,7 @@ export function ImagePicker({
   async function choose(file: File | undefined) {
     if (!file) return
     if (file.size > MAX_BYTES) {
-      toast.failed(new Error('That picture is larger than 5 MB.'))
+      toast.failed(new Error(t('That picture is larger than 5 MB.')))
       return
     }
     setBusy(true)
@@ -56,11 +57,11 @@ export function ImagePicker({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
-          aria-label="Picture file"
+          aria-label={t('Picture file')}
           onChange={(event) => void choose(event.target.files?.[0])}
         />
         <Button busy={busy} onClick={() => input.current?.click()}>
-          {url ? 'Change picture' : 'Add picture'}
+          {url ? t('Change picture') : t('Add picture')}
         </Button>
         <p className="mt-1 text-xs text-muted">JPG, PNG or WebP, up to 5 MB.</p>
       </div>

@@ -22,6 +22,7 @@ import { Staff } from '../screens/Staff'
 import { Sync } from '../screens/Sync'
 import { Empty, Spinner } from '../ui/kit'
 import { StaffLayout } from './Shell'
+import { t } from '../i18n'
 
 /** Everything except the sign-in page needs a signed-in person, and the other way round. */
 function Root() {
@@ -45,7 +46,7 @@ function Root() {
 
 const root = createRootRoute({
   component: Root,
-  notFoundComponent: () => <Empty title="Page not found" />,
+  notFoundComponent: () => <Empty title={t('Page not found')} />,
 })
 const login = createRoute({ getParentRoute: () => root, path: '/login', component: Login })
 const home = createRoute({ getParentRoute: () => root, path: '/', component: Home })

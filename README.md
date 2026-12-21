@@ -125,9 +125,21 @@ src/
   app/       router, the shell (menu, account), the signed-in person's staff role
   screens/   one file per page
   lib/       formatting, order rules, roles - no React
+  i18n/      English and Gujarati (gu.ts)
   ui/        the few shared building blocks
 e2e/         browser tests
 ```
+
+## English and Gujarati
+
+The switch in the top bar (and on the sign-in page) changes the language; each
+person's choice is kept on their device. Write text in English inside `t('…')`
+(or `msg('…')` for text kept in a constant and shown later with `t(value)`),
+then add the Gujarati to `src/i18n/gu.ts`. `npm test` fails if any text has no
+Gujarati, or if a `{placeholder}` differs between the two.
+
+Not translated: item, category and customer names (shown as typed), and
+messages written by the API, apart from the common ones listed in `gu.ts`.
 
 Roles decide what the menu shows (`src/lib/roles.ts`), but only to hide what
 would be refused: the API checks every request itself.

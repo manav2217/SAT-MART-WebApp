@@ -5,6 +5,7 @@ import { api, unwrap } from '../api/client'
 import { LIVE } from '../app/shop'
 import { ago, qty, rupees, weekday } from '../lib/format'
 import { Card, ErrorNote, PageHeader, Spinner } from '../ui/kit'
+import { t } from '../i18n'
 
 export function Overview() {
   const stats = useQuery({
@@ -19,35 +20,35 @@ export function Overview() {
 
   return (
     <>
-      <PageHeader title="Overview" subtitle="Today, in the shop's own time." />
+      <PageHeader title={t('Overview')} subtitle={t("Today, in the shop's own time.")} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Orders today" value={String(s.today_orders)} />
-        <Tile label="Sales today" value={rupees(s.today_revenue_paise)} />
+        <Tile label={t('Orders today')} value={String(s.today_orders)} />
+        <Tile label={t('Sales today')} value={rupees(s.today_revenue_paise)} />
         <Tile
-          label="New orders"
+          label={t('New orders')}
           value={String(s.new_orders)}
           highlight={s.new_orders > 0}
           note={
             <Link to="/orders" className="text-teal hover:underline">
-              {s.open_orders} open in all
+              {t('{n} open in all', { n: s.open_orders })}
             </Link>
           }
         />
         <Tile
-          label="Refunds to make"
+          label={t('Refunds to make')}
           value={String(s.refunds_pending)}
           highlight={s.refunds_pending > 0}
         />
-        <Tile label="Items on sale" value={String(s.total_items)} />
-        <Tile label="Low on stock" value={String(s.low_stock_items)} />
-        <Tile label="Out of stock" value={String(s.out_of_stock_items)} />
-        <Tile label="Customers" value={String(s.customers)} />
+        <Tile label={t('Items on sale')} value={String(s.total_items)} />
+        <Tile label={t('Low on stock')} value={String(s.low_stock_items)} />
+        <Tile label={t('Out of stock')} value={String(s.out_of_stock_items)} />
+        <Tile label={t('Customers')} value={String(s.customers)} />
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="text-lg font-bold">Last 7 days</h2>
-          <ol className="mt-4 flex h-44 items-end gap-2" aria-label="Sales by day">
+          <h2 className="text-lg font-bold">{t('Last 7 days')}</h2>
+          <ol className="mt-4 flex h-44 items-end gap-2" aria-label={t('Sales by day')}>
             {s.last_days.map((day) => (
               <li key={day.day} className="flex h-full flex-1 flex-col justify-end text-center">
                 <span className="text-[11px] text-muted">
@@ -56,19 +57,19 @@ export function Overview() {
                 <div
                   className="mx-auto w-full max-w-10 rounded-t-md bg-teal"
                   style={{ height: `${Math.max(2, (day.revenue_paise / busiest) * 100)}%` }}
-                  title={`${day.orders} orders`}
+                  title={t('{n} orders', { n: day.orders })}
                 />
                 <span className="mt-1 text-xs text-muted">{weekday(day.day)}</span>
-                <span className="text-[11px] text-faint">{day.orders} orders</span>
+                <span className="text-[11px] text-faint">{t('{n} orders', { n: day.orders })}</span>
               </li>
             ))}
           </ol>
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-lg font-bold">Best sellers, last 30 days</h2>
+          <h2 className="text-lg font-bold">{t('Best sellers, last 30 days')}</h2>
           {s.top_items.length === 0 ? (
-            <p className="mt-4 text-sm text-muted">No sales yet.</p>
+            <p className="mt-4 text-sm text-muted">{t('No sales yet.')}</p>
           ) : (
             <ol className="mt-3 divide-y divide-line">
               {s.top_items.map((item, index) => (
@@ -77,7 +78,7 @@ export function Overview() {
                     {index + 1}
                   </span>
                   <span className="flex-1 font-medium">{item.name}</span>
-                  <span className="text-muted">Qty {qty(item.qty)}</span>
+                  <span className="text-muted">{t('Qty {n}', { n: qty(item.qty) })}</span>
                   <span className="w-20 text-right font-semibold">
                     {rupees(item.revenue_paise)}
                   </span>
@@ -89,8 +90,9 @@ export function Overview() {
       </div>
 
       <p className="mt-5 text-sm text-muted">
-        Billing software sync:{' '}
-        {s.last_sync_at ? `last worked ${ago(s.last_sync_at)}` : 'has not run yet'}.
+        {s.last_sync_at
+          ? t('Billing software sync: last worked {when}.', { when: ago(s.last_sync_at) })
+          : t('Billing software sync: has not run yet.')}
       </p>
     </>
   )

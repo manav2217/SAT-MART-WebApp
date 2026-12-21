@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { msg } from '../i18n'
 import { AuthError, type AuthClient } from './types'
 
 /** Sign-in through Supabase Auth. The API only ever sees the access token. */
@@ -8,7 +9,7 @@ export function supabaseAuth(url: string, key: string): AuthClient {
   function check(error: { message: string } | null): void {
     if (!error) return
     const known = /invalid login credentials/i.test(error.message)
-    throw new AuthError(known ? 'Wrong email or password.' : error.message)
+    throw new AuthError(known ? msg('Wrong email or password.') : error.message)
   }
 
   return {

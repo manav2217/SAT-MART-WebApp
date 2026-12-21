@@ -374,7 +374,7 @@ export interface paths {
         };
         /**
          * Agent Whoami
-         * @description Which shop this key uploads to. The agent calls it to check its setup.
+         * @description The shop this key uploads to. The agent calls it to check its setup.
          */
         get: operations["agent_whoami_v1_agent_whoami_get"];
         put?: never;
@@ -721,7 +721,9 @@ export interface paths {
          * @description Moves the order one step on, or cancels it.
          *
          *     placed → confirmed → packed → out_for_delivery or ready_for_pickup → completed.
-         *     Cancelling frees the order's stock; if it was paid, a refund becomes due.
+         *     Cancelling frees the order's stock. If it was paid online, the payment is
+         *     refunded through Razorpay by itself (see `refunds`); paid in cash, a refund
+         *     becomes due.
          */
         post: operations["change_order_status_v1_admin_orders__order_id__status_post"];
         delete?: never;
@@ -761,11 +763,31 @@ export interface paths {
         put?: never;
         /**
          * Record Refund Made
-         * @description Records that the customer got their money back.
-         *
-         *     The refund itself is made in the payment provider's dashboard (or in cash).
+         * @description Records that the customer got their money back by hand (cash, or the
+         *     provider's dashboard). Stops an automatic refund that has not started;
+         *     refused while one is under way.
          */
         post: operations["record_refund_made_v1_admin_orders__order_id__refunded_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_id}/refund/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Refund
+         * @description Tries a failed automatic refund again.
+         */
+        post: operations["retry_refund_v1_admin_orders__order_id__refund_retry_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1878,6 +1900,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Scheduled For */
+            scheduled_for: string | null;
             /** Subtotal Paise */
             subtotal_paise: number;
             /** Delivery Fee Paise */
@@ -1922,6 +1946,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Scheduled For */
+            scheduled_for: string | null;
         };
         /** Page[AdminItem] */
         Page_AdminItem_: {
@@ -1981,6 +2007,32 @@ export interface components {
          */
         PaymentStatus: "pending" | "paid" | "failed" | "refund_pending" | "refunded";
         /**
+         * RefundOut
+         * @description Giving an online payment back through Razorpay.
+         */
+        RefundOut: {
+            /** Status */
+            status: string;
+            /** Reason */
+            reason: string;
+            /** Amount Paise */
+            amount_paise: number;
+            /** Provider Refund Id */
+            provider_refund_id: string | null;
+            /** Last Error */
+            last_error: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
          * Role
          * @enum {string}
          */
@@ -1997,6 +2049,16 @@ export interface components {
             address: string | null;
             /** Is Open */
             is_open: boolean;
+            /**
+             * Opens At
+             * Format: time
+             */
+            opens_at: string;
+            /**
+             * Closes At
+             * Format: time
+             */
+            closes_at: string;
             /** Delivery Enabled */
             delivery_enabled: boolean;
             /** Pickup Enabled */
@@ -2024,6 +2086,16 @@ export interface components {
             address: string | null;
             /** Is Open */
             is_open: boolean;
+            /**
+             * Opens At
+             * Format: time
+             */
+            opens_at: string;
+            /**
+             * Closes At
+             * Format: time
+             */
+            closes_at: string;
             /** Delivery Enabled */
             delivery_enabled: boolean;
             /** Pickup Enabled */
@@ -2060,6 +2132,10 @@ export interface components {
             address?: string | null;
             /** Is Open */
             is_open?: boolean | null;
+            /** Opens At */
+            opens_at?: string | null;
+            /** Closes At */
+            closes_at?: string | null;
             /** Delivery Enabled */
             delivery_enabled?: boolean | null;
             /** Pickup Enabled */
@@ -2135,6 +2211,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Scheduled For */
+            scheduled_for: string | null;
             /** Subtotal Paise */
             subtotal_paise: number;
             /** Delivery Fee Paise */
@@ -2155,6 +2233,8 @@ export interface components {
             items: components["schemas"]["OrderLineOut"][];
             /** History */
             history: components["schemas"]["OrderEventOut"][];
+            /** Refunds */
+            refunds: components["schemas"]["RefundOut"][];
         };
         /** StaffOrderSummary */
         StaffOrderSummary: {
@@ -2176,6 +2256,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Scheduled For */
+            scheduled_for: string | null;
             /** Customer Name */
             customer_name: string | null;
             /** Customer Phone */
@@ -2222,6 +2304,10 @@ export interface components {
             /** Name */
             name: string;
             rules: components["schemas"]["ShopRulesOut"];
+            /** Open Now */
+            open_now: boolean;
+            /** Next Opening At */
+            next_opening_at: string | null;
         };
         /** SyncRunOut */
         SyncRunOut: {
@@ -3754,6 +3840,37 @@ export interface operations {
         };
     };
     record_refund_made_v1_admin_orders__order_id__refunded_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffOrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_refund_v1_admin_orders__order_id__refund_retry_post: {
         parameters: {
             query?: never;
             header?: never;

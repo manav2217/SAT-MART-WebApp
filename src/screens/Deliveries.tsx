@@ -7,14 +7,15 @@ import { qty, rupees } from '../lib/format'
 import { addressLines } from '../lib/orders'
 import { Badge, Button, Card, Empty, ErrorNote, PageHeader, Spinner } from '../ui/kit'
 import { useToast } from '../ui/toast'
+import { msg, t } from '../i18n'
 
 type Delivery = components['schemas']['OrderOut']
 type Action = components['schemas']['DeliveryAction']
 
 const GROUPS: { title: string; status: Delivery['status']; empty: string }[] = [
-  { title: 'Ready to take out', status: 'packed', empty: 'Nothing is waiting.' },
-  { title: 'On the way', status: 'out_for_delivery', empty: 'Nothing is out.' },
-  { title: 'Delivered in the last day', status: 'completed', empty: 'Nothing yet.' },
+  { title: msg('Ready to take out'), status: 'packed', empty: msg('Nothing is waiting.') },
+  { title: msg('On the way'), status: 'out_for_delivery', empty: msg('Nothing is out.') },
+  { title: msg('Delivered in the last day'), status: 'completed', empty: msg('Nothing yet.') },
 ]
 
 export function Deliveries() {
@@ -50,18 +51,18 @@ export function Deliveries() {
 
   return (
     <>
-      <PageHeader title="Deliveries" />
+      <PageHeader title={t('Deliveries')} />
       <div className="space-y-6">
         {GROUPS.map((group) => {
           const orders = deliveries.data.filter((order) => order.status === group.status)
           return (
-            <section key={group.status} aria-label={group.title}>
+            <section key={group.status} aria-label={t(group.title)}>
               <h2 className="mb-2 text-lg font-bold">
-                {group.title} ({orders.length})
+                {t(group.title)} ({orders.length})
               </h2>
               {orders.length === 0 ? (
                 <Card>
-                  <Empty title={group.empty} />
+                  <Empty title={t(group.empty)} />
                 </Card>
               ) : (
                 <div className="grid gap-3 md:grid-cols-2">
@@ -75,11 +76,13 @@ export function Deliveries() {
                             #{order.order_no}
                           </span>
                           <Badge tone={cashDue ? 'warn' : 'good'}>
-                            {cashDue ? `Collect ${rupees(order.total_paise)}` : 'Paid'}
+                            {cashDue
+                              ? t('Collect {amount}', { amount: rupees(order.total_paise) })
+                              : t('Paid')}
                           </Badge>
                         </div>
                         <div className="text-sm">
-                          <p className="font-semibold">{order.customer_name ?? 'Customer'}</p>
+                          <p className="font-semibold">{order.customer_name ?? t('Customer')}</p>
                           <p className="flex gap-1.5 text-muted">
                             <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
                             {addressLines(order.address).join(', ')}
@@ -96,7 +99,7 @@ export function Deliveries() {
                         </div>
                         {order.notes && (
                           <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                            Note: {order.notes}
+                            {t('Note: {note}', { note: order.notes })}
                           </p>
                         )}
                         <p className="text-sm text-muted">
@@ -111,7 +114,7 @@ export function Deliveries() {
                                 act.mutate({ orderId: order.id, action: 'out_for_delivery' })
                               }
                             >
-                              Start delivery
+                              {t('Start delivery')}
                             </Button>
                           )}
                           {order.status === 'out_for_delivery' && (
@@ -120,7 +123,7 @@ export function Deliveries() {
                               busy={doing(order, 'delivered')}
                               onClick={() => act.mutate({ orderId: order.id, action: 'delivered' })}
                             >
-                              Delivered
+                              {t('Delivered')}
                             </Button>
                           )}
                           {cashDue && order.status !== 'packed' && (
@@ -130,7 +133,7 @@ export function Deliveries() {
                                 act.mutate({ orderId: order.id, action: 'cash_received' })
                               }
                             >
-                              Cash received {rupees(order.total_paise)}
+                              {t('Cash received {amount}', { amount: rupees(order.total_paise) })}
                             </Button>
                           )}
                         </div>

@@ -7,6 +7,7 @@
  */
 import createClient, { type Middleware } from 'openapi-fetch'
 import { config } from '../config'
+import { msg, t } from '../i18n'
 import type { paths } from './schema'
 
 /** An error the API reported on purpose (RFC 9457 problem details). */
@@ -27,7 +28,7 @@ export class ApiError extends Error {
 /** The server could not be reached at all. */
 export class NetworkError extends Error {
   constructor() {
-    super("Can't reach the server. Check your connection and try again.")
+    super(msg("Can't reach the server. Check your connection and try again."))
     this.name = 'NetworkError'
   }
 }
@@ -63,7 +64,7 @@ function toError(response: Response, body: unknown): ApiError {
   return new ApiError(
     response.status,
     text(problem.code) ?? `http.${response.status}`,
-    text(problem.title) ?? 'Something went wrong',
+    text(problem.title) ?? msg('Something went wrong'),
     text(problem.detail),
     text(problem.request_id),
   )
@@ -86,12 +87,13 @@ export async function unwrap<T>(call: Promise<Result<T>>): Promise<T> {
 /** What to show a person for any error. */
 export function message(error: unknown): string {
   if (error instanceof ApiError) {
-    if (error.status === 401) return 'Your session has ended. Please sign in again.'
-    if (error.status >= 500) return 'Something went wrong on our side. Please try again.'
-    return error.message
+    if (error.status === 401) return t('Your session has ended. Please sign in again.')
+    if (error.status >= 500) return t('Something went wrong on our side. Please try again.')
+    // The API writes in English; the common messages have a Gujarati version.
+    return error.detail ? `${t(error.title)}. ${t(error.detail)}` : t(error.title)
   }
-  if (error instanceof Error) return error.message
-  return 'Something went wrong. Please try again.'
+  if (error instanceof Error) return t(error.message)
+  return t('Something went wrong. Please try again.')
 }
 
 /** Uploads a picture and returns the `path` to save on an item, category or banner. */

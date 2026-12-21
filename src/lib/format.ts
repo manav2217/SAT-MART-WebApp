@@ -1,5 +1,7 @@
 /** How money, quantities and times are written everywhere in the dashboard. */
 
+import { locale, t } from '../i18n'
+
 /** ₹1,23,456.50 → "₹1,23,456.5". Whole rupees have no decimals. */
 export function rupees(paise: number): string {
   const sign = paise < 0 ? '-' : ''
@@ -27,29 +29,32 @@ export function qty(value: string | number): string {
   return Number.isFinite(number) ? String(number) : String(value)
 }
 
-const dateTime = new Intl.DateTimeFormat('en-IN', {
-  day: 'numeric',
-  month: 'short',
-  hour: 'numeric',
-  minute: '2-digit',
-})
-const dayOnly = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric' })
+function dateTime(): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(locale(), {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
 
 export function when(iso: string): string {
-  return dateTime.format(new Date(iso))
+  return dateTime().format(new Date(iso))
 }
 
 export function weekday(isoDay: string): string {
   // A plain date: read it as local, not as midnight UTC.
   const [y = 1970, m = 1, d = 1] = isoDay.split('-').map(Number)
-  return dayOnly.format(new Date(y, m - 1, d))
+  return new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric' }).format(
+    new Date(y, m - 1, d),
+  )
 }
 
 /** "3 min ago", "2 h ago", then the date. */
 export function ago(iso: string, now: Date = new Date()): string {
   const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes} min ago`
-  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} h ago`
+  if (minutes < 1) return t('just now')
+  if (minutes < 60) return t('{n} min ago', { n: minutes })
+  if (minutes < 60 * 24) return t('{n} h ago', { n: Math.floor(minutes / 60) })
   return when(iso)
 }

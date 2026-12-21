@@ -20,6 +20,7 @@ import {
 } from '../ui/kit'
 import { useToast } from '../ui/toast'
 import { useCategories } from './Items'
+import { t } from '../i18n'
 
 type Banner = components['schemas']['AdminBanner']
 
@@ -34,9 +35,12 @@ export function Banners() {
 
   return (
     <>
-      <PageHeader title="Banners" subtitle="The wide pictures at the top of the app's home screen.">
+      <PageHeader
+        title={t('Banners')}
+        subtitle={t("The wide pictures at the top of the app's home screen.")}
+      >
         <Button variant="primary" onClick={() => setEditing('new')}>
-          <Plus className="size-4" aria-hidden /> New banner
+          <Plus className="size-4" aria-hidden /> {t('New banner')}
         </Button>
       </PageHeader>
       {banners.isPending ? (
@@ -45,7 +49,7 @@ export function Banners() {
         <ErrorNote error={banners.error} onRetry={() => void banners.refetch()} />
       ) : banners.data.length === 0 ? (
         <Card>
-          <Empty title="No banners yet" />
+          <Empty title={t('No banners yet')} />
         </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -61,13 +65,15 @@ export function Banners() {
                 <span className="flex size-6 items-center justify-center rounded-full bg-mint text-xs font-bold text-evergreen">
                   {banner.sort_order}
                 </span>
-                <span className="flex-1 truncate font-medium">{banner.title ?? 'No title'}</span>
+                <span className="flex-1 truncate font-medium">{banner.title ?? t('No title')}</span>
                 {banner.category_id && (
                   <span className="text-muted">
-                    Opens {categoryName.get(banner.category_id) ?? 'a category'}
+                    {t('Opens {category}', {
+                      category: categoryName.get(banner.category_id) ?? t('a category'),
+                    })}
                   </span>
                 )}
-                {!banner.is_active && <Badge>Hidden</Badge>}
+                {!banner.is_active && <Badge>{t('Hidden')}</Badge>}
               </span>
             </button>
           ))}
@@ -113,7 +119,7 @@ function BannerDialog({
   const save = useMutation({
     mutationFn: () => {
       const path = image.path
-      if (!path) throw new Error('Add a picture first.')
+      if (!path) throw new Error(t('Add a picture first.'))
       const body = {
         image_path: path,
         title: title.trim() || null,
@@ -134,7 +140,7 @@ function BannerDialog({
             }),
           )
     },
-    onSuccess: () => done(banner ? 'Banner saved' : 'Banner added'),
+    onSuccess: () => done(banner ? t('Banner saved') : t('Banner added')),
     onError: toast.failed,
   })
   const remove = useMutation({
@@ -144,12 +150,12 @@ function BannerDialog({
           params: { path: { banner_id: id } },
         }),
       ),
-    onSuccess: () => done('Banner deleted'),
+    onSuccess: () => done(t('Banner deleted')),
     onError: toast.failed,
   })
 
   return (
-    <Dialog title={banner ? 'Edit banner' : 'New banner'} onClose={onClose}>
+    <Dialog title={banner ? t('Edit banner') : t('New banner')} onClose={onClose}>
       <form
         className="space-y-4"
         onSubmit={(event: SyntheticEvent) => {
@@ -159,17 +165,17 @@ function BannerDialog({
       >
         <ImagePicker url={image.url} wide onUploaded={(uploaded) => setImage(uploaded)} />
         <TextField
-          label="Title (optional)"
+          label={t('Title (optional)')}
           maxLength={200}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
         <SelectField
-          label="When tapped"
+          label={t('When tapped')}
           value={categoryId}
           onChange={(event) => setCategoryId(event.target.value)}
         >
-          <option value="">Nothing (just a picture)</option>
+          <option value="">{t('Nothing (just a picture)')}</option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
               Opens {category.name}
@@ -177,14 +183,14 @@ function BannerDialog({
           ))}
         </SelectField>
         <TextField
-          label="Order"
-          hint="Lower number shows first."
+          label={t('Order')}
+          hint={t('Lower number shows first.')}
           inputMode="numeric"
-          error={orderOk ? null : 'Enter a whole number'}
+          error={orderOk ? null : t('Enter a whole number')}
           value={order}
           onChange={(event) => setOrder(event.target.value)}
         />
-        <Switch label="Show in app" checked={active} onChange={setActive} />
+        <Switch label={t('Show in app')} checked={active} onChange={setActive} />
         <DialogActions>
           {banner && (
             <Button
@@ -192,15 +198,15 @@ function BannerDialog({
               className="mr-auto"
               busy={remove.isPending}
               onClick={() => {
-                if (window.confirm('Delete this banner?')) remove.mutate(banner.id)
+                if (window.confirm(t('Delete this banner?'))) remove.mutate(banner.id)
               }}
             >
-              Delete
+              {t('Delete')}
             </Button>
           )}
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" busy={save.isPending} disabled={!image.path}>
-            Save
+            {t('Save')}
           </Button>
         </DialogActions>
       </form>

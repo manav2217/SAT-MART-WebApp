@@ -29,6 +29,7 @@ import {
   TextArea,
 } from '../ui/kit'
 import { useToast } from '../ui/toast'
+import { msg, t } from '../i18n'
 
 const TONE: Record<OrderStatus, 'neutral' | 'good' | 'warn' | 'bad' | 'info'> = {
   pending_payment: 'neutral',
@@ -41,8 +42,14 @@ const TONE: Record<OrderStatus, 'neutral' | 'good' | 'warn' | 'bad' | 'info'> = 
   cancelled: 'bad',
 }
 
+const ACTOR: Record<Order['history'][number]['actor'], string> = {
+  customer: msg('the customer'),
+  staff: msg('staff'),
+  system: msg('the system'),
+}
+
 export function StatusBadge({ status }: { status: OrderStatus }) {
-  return <Badge tone={TONE[status]}>{STATUS_LABEL[status]}</Badge>
+  return <Badge tone={TONE[status]}>{t(STATUS_LABEL[status])}</Badge>
 }
 
 export function Orders({ filter, orderId }: { filter: string; orderId?: string }) {
@@ -77,7 +84,7 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
 
   return (
     <>
-      <PageHeader title="Orders">
+      <PageHeader title={t('Orders')}>
         <form
           role="search"
           className="relative"
@@ -89,8 +96,8 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
           <Search className="absolute left-3 top-2.5 size-5 text-faint" aria-hidden />
           <input
             type="search"
-            aria-label="Search orders"
-            placeholder="Order no., phone or name"
+            aria-label={t('Search orders')}
+            placeholder={t('Order no., phone or name')}
             value={typed}
             onChange={(event) => {
               setTyped(event.target.value)
@@ -101,7 +108,7 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
         </form>
       </PageHeader>
 
-      <div role="tablist" aria-label="Order status" className="mb-4 flex flex-wrap gap-2">
+      <div role="tablist" aria-label={t('Order status')} className="mb-4 flex flex-wrap gap-2">
         {ORDER_FILTERS.map((f) => (
           <Link
             key={f.key}
@@ -115,7 +122,7 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
                 : 'border-line bg-white text-ink hover:bg-pearl'
             }`}
           >
-            {f.label}
+            {t(f.label)}
           </Link>
         ))}
       </div>
@@ -128,7 +135,9 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
             <ErrorNote error={orders.error} onRetry={() => void orders.refetch()} />
           </div>
         ) : rows.length === 0 ? (
-          <Empty title={search ? `Nothing matches "${search}"` : 'No orders here'} />
+          <Empty
+            title={search ? t('Nothing matches "{search}"', { search }) : t('No orders here')}
+          />
         ) : (
           <ul className="divide-y divide-line">
             {rows.map((order) => (
@@ -144,10 +153,16 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
                   </span>
                   <span className="order-3 col-span-2 text-sm text-muted sm:order-none sm:col-span-1">
                     <span className="font-medium text-ink">
-                      {order.customer_name ?? 'Customer'}
+                      {order.customer_name ?? t('Customer')}
                     </span>{' '}
-                    · {order.fulfillment === 'delivery' ? 'Home delivery' : 'Shop pickup'} ·{' '}
+                    · {order.fulfillment === 'delivery' ? t('Home delivery') : t('Shop pickup')} ·{' '}
                     {howPaid(order)} · {ago(order.created_at)}
+                    {order.scheduled_for && (
+                      <span className="font-medium text-amber-700">
+                        {' '}
+                        · {t('After hours, start {when}', { when: when(order.scheduled_for) })}
+                      </span>
+                    )}
                     <span className="font-semibold text-ink sm:hidden">
                       {' '}
                       · {rupees(order.total_paise)}
@@ -165,14 +180,14 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
         {orders.hasNextPage && (
           <div className="border-t border-line p-3 text-center">
             <Button busy={orders.isFetchingNextPage} onClick={() => void orders.fetchNextPage()}>
-              Show more
+              {t('Show more')}
             </Button>
           </div>
         )}
       </Card>
 
       {orderId && (
-        <Dialog title="Order" wide onClose={close}>
+        <Dialog title={t('Order')} wide onClose={close}>
           <OrderDetail orderId={orderId} />
         </Dialog>
       )}
@@ -210,7 +225,13 @@ function OrderDetail({ orderId }: { orderId: string }) {
       ),
     onSuccess: (updated) => {
       setCancelling(false)
-      saved(updated, `Order #${updated.order_no}: ${STATUS_LABEL[updated.status].toLowerCase()}`)
+      saved(
+        updated,
+        t('Order #{no}: {status}', {
+          no: updated.order_no,
+          status: t(STATUS_LABEL[updated.status]),
+        }),
+      )
     },
     onError: toast.failed,
   })
@@ -221,13 +242,19 @@ function OrderDetail({ orderId }: { orderId: string }) {
           params: { path },
         }),
       ),
-    onSuccess: (updated) => saved(updated, 'Payment recorded'),
+    onSuccess: (updated) => saved(updated, t('Payment recorded')),
     onError: toast.failed,
   })
   const refund = useMutation({
     mutationFn: () =>
       unwrap(api.POST('/v1/admin/orders/{order_id}/refunded', { params: { path } })),
-    onSuccess: (updated) => saved(updated, 'Refund recorded'),
+    onSuccess: (updated) => saved(updated, t('Refund recorded')),
+    onError: toast.failed,
+  })
+  const retryRefund = useMutation({
+    mutationFn: () =>
+      unwrap(api.POST('/v1/admin/orders/{order_id}/refund/retry', { params: { path } })),
+    onSuccess: (updated) => saved(updated, t('Trying the refund again')),
     onError: toast.failed,
   })
 
@@ -235,7 +262,11 @@ function OrderDetail({ orderId }: { orderId: string }) {
   if (order.isError) return <ErrorNote error={order.error} onRetry={() => void order.refetch()} />
   const o = order.data
   const step = nextStep(o)
-  const busy = move.isPending || cash.isPending || refund.isPending
+  const busy = move.isPending || cash.isPending || refund.isPending || retryRefund.isPending
+  // The automatic refund of a cancelled online order, if there is one.
+  const auto = o.refunds.find((r) => r.reason === 'cancelled')
+  const autoBusy = auto !== undefined && ['queued', 'sending', 'started'].includes(auto.status)
+  const autoFailed = auto?.status === 'failed'
 
   return (
     <div className="space-y-5">
@@ -245,10 +276,16 @@ function OrderDetail({ orderId }: { orderId: string }) {
         <Badge tone={o.payment_status === 'refund_pending' ? 'bad' : 'neutral'}>{howPaid(o)}</Badge>
         <span className="text-sm text-muted">{when(o.created_at)}</span>
       </div>
+      {o.scheduled_for && (
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          {t('Placed while the shop was closed. Start on it when the shop opens:')}{' '}
+          <strong>{when(o.scheduled_for)}</strong>.
+        </p>
+      )}
 
       <div className="grid gap-4 text-sm sm:grid-cols-2">
         <div>
-          <p className="font-semibold">{o.customer_name ?? 'Customer'}</p>
+          <p className="font-semibold">{o.customer_name ?? t('Customer')}</p>
           {o.customer_phone && (
             <a href={`tel:${o.customer_phone}`} className="text-teal hover:underline">
               {o.customer_phone}
@@ -257,7 +294,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
         </div>
         <div>
           <p className="font-semibold">
-            {o.fulfillment === 'delivery' ? 'Deliver to' : 'Collected at the shop'}
+            {o.fulfillment === 'delivery' ? t('Deliver to') : t('Collected at the shop')}
           </p>
           {addressLines(o.address).map((line) => (
             <p key={line} className="text-muted">
@@ -267,7 +304,9 @@ function OrderDetail({ orderId }: { orderId: string }) {
         </div>
       </div>
       {o.notes && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Note: {o.notes}</p>
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          {t('Note: {note}', { note: o.notes })}
+        </p>
       )}
 
       <table className="w-full text-sm">
@@ -289,14 +328,14 @@ function OrderDetail({ orderId }: { orderId: string }) {
           {o.delivery_fee_paise > 0 && (
             <tr>
               <td colSpan={2} className="pt-2 text-right text-muted">
-                Delivery
+                {t('Delivery')}
               </td>
               <td className="pt-2 text-right">{rupees(o.delivery_fee_paise)}</td>
             </tr>
           )}
           <tr>
             <td colSpan={2} className="pt-1 text-right font-semibold">
-              Total
+              {t('Total')}
             </td>
             <td className="pt-1 text-right text-base font-bold">{rupees(o.total_paise)}</td>
           </tr>
@@ -305,15 +344,67 @@ function OrderDetail({ orderId }: { orderId: string }) {
 
       {o.status === 'pending_payment' && (
         <p className="rounded-lg bg-pearl px-3 py-2 text-sm text-muted">
-          Waiting for the customer to pay. It becomes a new order by itself when the payment
-          arrives.
+          {t(
+            'Waiting for the customer to pay. It becomes a new order by itself when the payment arrives.',
+          )}
         </p>
       )}
-      {o.payment_status === 'refund_pending' && (
+      {o.payment_status === 'refund_pending' && autoBusy && (
+        <p className="rounded-lg bg-mint px-3 py-2 text-sm text-evergreen">
+          {auto.status === 'started'
+            ? t(
+                'Refund of {amount} started in Razorpay. It reaches the customer in about 5 to 7 working days.',
+                { amount: rupees(auto.amount_paise) },
+              )
+            : t('Refunding {amount} to the customer through Razorpay…', {
+                amount: rupees(auto.amount_paise),
+              })}
+        </p>
+      )}
+      {o.payment_status === 'refund_pending' && autoFailed && (
         <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
-          {rupees(o.total_paise)} was paid for this cancelled order. Give it back
-          {o.payment_method === 'online' ? " from the payment provider's dashboard" : ' in cash'},
-          then record it here.
+          {t(
+            'The automatic refund of {amount} failed: {reason}. Try again, or refund it from the Razorpay dashboard and record it here.',
+            { amount: rupees(auto.amount_paise), reason: auto.last_error ?? '' },
+          )}
+        </p>
+      )}
+      {auto?.status === 'processed' && (
+        <p className="rounded-lg bg-mint px-3 py-2 text-sm text-evergreen">
+          {t('{amount} was refunded to the customer through Razorpay.', {
+            amount: rupees(auto.amount_paise),
+          })}
+        </p>
+      )}
+      {o.refunds
+        .filter((r) => r.reason === 'paid_twice')
+        .map((r) => (
+          <p key={r.created_at} className="rounded-lg bg-pearl px-3 py-2 text-sm text-muted">
+            {r.status === 'processed'
+              ? t('The customer paid twice. The extra {amount} was refunded.', {
+                  amount: rupees(r.amount_paise),
+                })
+              : r.status === 'failed'
+                ? t(
+                    'The customer paid twice. Refunding the extra {amount} failed: {reason}. Refund it from the Razorpay dashboard.',
+                    { amount: rupees(r.amount_paise), reason: r.last_error ?? '' },
+                  )
+                : t('The customer paid twice. The extra {amount} is being refunded.', {
+                    amount: rupees(r.amount_paise),
+                  })}
+          </p>
+        ))}
+      {o.payment_status === 'refund_pending' && !auto && (
+        <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
+          {o.payment_method === 'online'
+            ? t(
+                "{amount} was paid for this cancelled order. Give it back from the payment provider's dashboard, then record it here.",
+                { amount: rupees(o.total_paise) },
+              )
+            : t(
+                '{amount} was paid for this cancelled order. Give it back in cash, then record it here.',
+                { amount: rupees(o.total_paise) },
+              )}
         </p>
       )}
 
@@ -330,33 +421,41 @@ function OrderDetail({ orderId }: { orderId: string }) {
         )}
         {cashIsDue(o) && (
           <Button busy={cash.isPending} disabled={busy} onClick={() => cash.mutate()}>
-            Payment received
+            {t('Payment received')}
           </Button>
         )}
-        {o.payment_status === 'refund_pending' && staff.can('refunds') && (
+        {autoFailed && o.payment_status === 'refund_pending' && staff.can('refunds') && (
+          <Button
+            variant="primary"
+            busy={retryRefund.isPending}
+            disabled={busy}
+            onClick={() => retryRefund.mutate()}
+          >
+            {t('Try refund again')}
+          </Button>
+        )}
+        {o.payment_status === 'refund_pending' && !autoBusy && staff.can('refunds') && (
           <Button busy={refund.isPending} disabled={busy} onClick={() => refund.mutate()}>
-            Refund made
+            {t('Refund made')}
           </Button>
         )}
         {canCancel(o) && (
           <Button variant="danger" disabled={busy} onClick={() => setCancelling(true)}>
-            Cancel order
+            {t('Cancel order')}
           </Button>
         )}
       </div>
 
       <details className="text-sm">
-        <summary className="cursor-pointer font-semibold text-teal">History</summary>
+        <summary className="cursor-pointer font-semibold text-teal">{t('History')}</summary>
         <ol className="mt-2 space-y-1 text-muted">
           {o.history.map((event, index) => (
             <li key={index}>
               {when(event.created_at)} ·{' '}
               {event.from_status === event.to_status
-                ? (event.note ?? 'Payment')
-                : STATUS_LABEL[event.to_status]}{' '}
-              <span className="text-faint">
-                by {event.actor === 'system' ? 'the system' : event.actor}
-              </span>
+                ? (event.note ?? t('Payment'))
+                : t(STATUS_LABEL[event.to_status])}{' '}
+              <span className="text-faint">{t('by {who}', { who: t(ACTOR[event.actor]) })}</span>
               {event.note && event.from_status !== event.to_status && ` · ${event.note}`}
             </li>
           ))}
@@ -388,21 +487,21 @@ function CancelDialog({
 }) {
   const [note, setNote] = useState('')
   return (
-    <Dialog title={`Cancel order #${orderNo}?`} onClose={onClose}>
+    <Dialog title={t('Cancel order #{no}?', { no: orderNo })} onClose={onClose}>
       <p className="mb-3 text-sm text-muted">
-        The customer is told, and the items go back on sale. This cannot be undone.
+        {t('The customer is told, and the items go back on sale. This cannot be undone.')}
       </p>
       <TextArea
-        label="Reason (optional)"
-        hint="Kept in the order's history."
+        label={t('Reason (optional)')}
+        hint={t("Kept in the order's history.")}
         maxLength={300}
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />
       <DialogActions>
-        <Button onClick={onClose}>Keep</Button>
+        <Button onClick={onClose}>{t('Keep')}</Button>
         <Button variant="danger" busy={busy} onClick={() => onConfirm(note.trim())}>
-          Cancel order
+          {t('Cancel order')}
         </Button>
       </DialogActions>
     </Dialog>

@@ -12,6 +12,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react'
 import { message } from '../api/client'
+import { t } from '../i18n'
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 
@@ -156,7 +157,7 @@ export function Switch({
   disabled,
 }: {
   label: string
-  hint?: string
+  hint?: ReactNode
   checked: boolean
   onChange: (checked: boolean) => void
   disabled?: boolean
@@ -217,11 +218,11 @@ export function Card({ className, children }: { className?: string; children: Re
   )
 }
 
-export function Spinner({ label = 'Loading…' }: { label?: string }) {
+export function Spinner({ label }: { label?: string }) {
   return (
     <div role="status" className="flex items-center justify-center gap-2 p-10 text-sm text-muted">
       <LoaderCircle className="size-5 animate-spin" aria-hidden />
-      {label}
+      {label ?? t('Loading…')}
     </div>
   )
 }
@@ -235,7 +236,7 @@ export function ErrorNote({ error, onRetry }: { error: unknown; onRetry?: () => 
       <span>{message(error)}</span>
       {onRetry && (
         <Button variant="danger" onClick={onRetry}>
-          Try again
+          {t('Try again')}
         </Button>
       )}
     </div>
@@ -284,7 +285,7 @@ export function Dialog({
         <h2 id={titleId} className="text-xl font-bold">
           {title}
         </h2>
-        <IconButton label="Close" onClick={onClose}>
+        <IconButton label={t('Close')} onClick={onClose}>
           <X className="size-5" aria-hidden />
         </IconButton>
       </header>

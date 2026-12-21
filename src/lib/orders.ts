@@ -1,4 +1,5 @@
 import type { components } from '../api/schema'
+import { msg, t } from '../i18n'
 
 type S = components['schemas']
 export type OrderStatus = S['OrderStatus']
@@ -6,14 +7,14 @@ export type Order = S['StaffOrderOut']
 export type OrderSummary = S['StaffOrderSummary']
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
-  pending_payment: 'Awaiting payment',
-  placed: 'New',
-  confirmed: 'Confirmed',
-  packed: 'Packed',
-  out_for_delivery: 'Out for delivery',
-  ready_for_pickup: 'Ready for pickup',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
+  pending_payment: msg('Awaiting payment'),
+  placed: msg('New'),
+  confirmed: msg('Confirmed'),
+  packed: msg('Packed'),
+  out_for_delivery: msg('Out for delivery'),
+  ready_for_pickup: msg('Ready for pickup'),
+  completed: msg('Completed'),
+  cancelled: msg('Cancelled'),
 }
 
 type Common = Pick<OrderSummary, 'status' | 'fulfillment' | 'payment_method' | 'payment_status'>
@@ -23,17 +24,17 @@ export function nextStep(order: Common): { status: OrderStatus; label: string } 
   const delivery = order.fulfillment === 'delivery'
   switch (order.status) {
     case 'placed':
-      return { status: 'confirmed', label: 'Confirm order' }
+      return { status: 'confirmed', label: t('Confirm order') }
     case 'confirmed':
-      return { status: 'packed', label: 'Mark packed' }
+      return { status: 'packed', label: t('Mark packed') }
     case 'packed':
       return delivery
-        ? { status: 'out_for_delivery', label: 'Send out for delivery' }
-        : { status: 'ready_for_pickup', label: 'Ready for pickup' }
+        ? { status: 'out_for_delivery', label: t('Send out for delivery') }
+        : { status: 'ready_for_pickup', label: t('Ready for pickup') }
     case 'out_for_delivery':
-      return { status: 'completed', label: 'Mark delivered' }
+      return { status: 'completed', label: t('Mark delivered') }
     case 'ready_for_pickup':
-      return { status: 'completed', label: 'Mark picked up' }
+      return { status: 'completed', label: t('Mark picked up') }
     default:
       return null
   }
@@ -53,23 +54,27 @@ export function cashIsDue(order: Common): boolean {
 }
 
 export function howPaid(order: Common): string {
-  if (order.payment_status === 'refund_pending') return 'Refund due'
-  if (order.payment_status === 'refunded') return 'Refunded'
+  if (order.payment_status === 'refund_pending') return t('Refund due')
+  if (order.payment_status === 'refunded') return t('Refunded')
   if (order.payment_method === 'online') {
-    return order.payment_status === 'paid' ? 'Paid online' : 'Online, not paid'
+    return order.payment_status === 'paid' ? t('Paid online') : t('Online, not paid')
   }
-  if (order.payment_status === 'paid') return 'Cash received'
-  return order.fulfillment === 'pickup' ? 'Pay at the shop' : 'Cash on delivery'
+  if (order.payment_status === 'paid') return t('Cash received')
+  return order.fulfillment === 'pickup' ? t('Pay at the shop') : t('Cash on delivery')
 }
 
 /** The filters above the order list. `statuses` empty means every status. */
 export const ORDER_FILTERS: { key: string; label: string; statuses: OrderStatus[] }[] = [
-  { key: 'new', label: 'New', statuses: ['placed'] },
-  { key: 'preparing', label: 'Preparing', statuses: ['confirmed', 'packed'] },
-  { key: 'on-the-way', label: 'On the way', statuses: ['out_for_delivery', 'ready_for_pickup'] },
-  { key: 'done', label: 'Completed', statuses: ['completed'] },
-  { key: 'cancelled', label: 'Cancelled', statuses: ['cancelled'] },
-  { key: 'all', label: 'All', statuses: [] },
+  { key: 'new', label: msg('New'), statuses: ['placed'] },
+  { key: 'preparing', label: msg('Preparing'), statuses: ['confirmed', 'packed'] },
+  {
+    key: 'on-the-way',
+    label: msg('On the way'),
+    statuses: ['out_for_delivery', 'ready_for_pickup'],
+  },
+  { key: 'done', label: msg('Completed'), statuses: ['completed'] },
+  { key: 'cancelled', label: msg('Cancelled'), statuses: ['cancelled'] },
+  { key: 'all', label: msg('All'), statuses: [] },
 ]
 
 export function addressLines(address: Order['address']): string[] {
