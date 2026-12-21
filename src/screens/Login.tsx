@@ -38,7 +38,7 @@ export function Login() {
     <main className="flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-sm p-6">
         <img src="/brand/lockup_vertical.png" alt="SAT MART" className="mx-auto h-44" />
-        <h1 className="mt-2 text-center text-lg font-bold">Store dashboard</h1>
+        <h1 className="mt-2 text-center text-lg font-bold">Shop dashboard</h1>
         <form onSubmit={submit} className="mt-6 space-y-3">
           {!local && (
             <TextField
@@ -82,7 +82,7 @@ export function Login() {
         </form>
         {!local && (
           <p className="mt-4 text-center text-sm text-muted">
-            {creating ? 'Already have a login?' : 'Invited to a store?'}{' '}
+            {creating ? 'Already have a login?' : 'Invited to the staff?'}{' '}
             <button
               type="button"
               className="font-semibold text-teal hover:underline"

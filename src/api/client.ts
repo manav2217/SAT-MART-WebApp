@@ -95,14 +95,11 @@ export function message(error: unknown): string {
 }
 
 /** Uploads a picture and returns the `path` to save on an item, category or banner. */
-export async function uploadImage(
-  storeId: string,
-  file: File,
-): Promise<{ path: string; url: string }> {
+export async function uploadImage(file: File): Promise<{ path: string; url: string }> {
   const token = await tokenSource()
   let response: Response
   try {
-    response = await fetch(`${config.apiUrl}/v1/admin/stores/${storeId}/images`, {
+    response = await fetch(`${config.apiUrl}/v1/admin/images`, {
       method: 'POST',
       headers: {
         'Content-Type': file.type,

@@ -54,6 +54,6 @@ test('a delivery person takes an order out, hands it over and records the cash',
   expect(saved).toMatchObject({ status: 'completed', payment_status: 'paid' })
 
   // The rest of the dashboard is closed to them.
-  await page.goto(`/s/${shop.storeId}/orders`)
+  await page.goto('/orders')
   await expect(page.getByRole('alert')).toContainText('Your role does not allow this')
 })

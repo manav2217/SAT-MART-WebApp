@@ -1,4 +1,4 @@
-/** Helpers for the browser tests: a fresh shop per test file, tokens, and API shortcuts. */
+/** Helpers for the browser tests: an empty shop per test file, tokens, and API shortcuts. */
 import { execFileSync } from 'node:child_process'
 import { createHmac, randomUUID } from 'node:crypto'
 import path from 'node:path'
@@ -47,31 +47,39 @@ export async function call<T = unknown>(
 }
 
 export type Shop = {
-  storeId: string
   owner: string
   admin: string
   items: Record<string, string>
 }
 
-/** Onboards a new business in the local API and puts a few items on sale. */
+/** Everything the shop holds, emptied before each test file. Only ever the local database. */
+const RESET_SQL = `
+TRUNCATE app.order_events, app.order_items, app.payments, app.orders, app.order_counters,
+  app.staff_notices, app.outbox_events, app.device_tokens, app.app_errors,
+  app.sync_runs, app.agent_keys, app.banners, app.items, app.categories,
+  app.invitations, app.memberships, app.addresses, app.users;
+DELETE FROM app.shop_settings;
+INSERT INTO app.shop_settings (id) VALUES (1);
+`
+
+/** Empties the local shop, makes a new owner and puts a few items on sale. */
 export async function newShop(): Promise<Shop> {
-  const slug = `e2e-${randomUUID().slice(0, 8)}`
-  const owner = `owner-${slug}`
-  const out = execFileSync(
-    'docker',
-    ['compose', 'exec', '-T', 'api', 'python', '-m', 'app.cli', 'create-tenant'].concat([
-      '--name',
-      'Test Mart',
-      '--slug',
-      slug,
-      '--owner-subject',
-      owner,
-    ]),
-    { cwd: BACKEND, encoding: 'utf8' },
+  const owner = `owner-e2e-${randomUUID().slice(0, 8)}`
+  const compose = (...args: string[]) =>
+    execFileSync('docker', ['compose', 'exec', '-T', ...args], { cwd: BACKEND, encoding: 'utf8' })
+  compose('db', 'psql', '-U', 'satmart', '-d', 'satmart', '-v', 'ON_ERROR_STOP=1', '-c', RESET_SQL)
+  compose(
+    'api',
+    'python',
+    '-m',
+    'app.cli',
+    'setup-shop',
+    '--name',
+    'Test Mart',
+    '--owner-subject',
+    owner,
   )
-  const storeId = /store_id\s+(\S+)/.exec(out)?.[1]
-  if (!storeId) throw new Error(`could not create a shop: ${out}`)
-  const admin = `/v1/admin/stores/${storeId}`
+  const admin = '/v1/admin'
   const items: Record<string, string> = {}
   for (const [name, price, stock] of [
     ['Tata Salt', 2700, '100'],
@@ -84,7 +92,7 @@ export async function newShop(): Promise<Shop> {
     })
     items[name] = item.id
   }
-  return { storeId, owner, admin, items }
+  return { owner, admin, items }
 }
 
 /** Adds a staff member the way a real one joins: invited by email, then accepts. */
@@ -127,7 +135,7 @@ export async function placeOrder(
   return call<Placed>(
     customer,
     'POST',
-    `/v1/stores/${shop.storeId}/orders`,
+    '/v1/orders',
     {
       items: lines.map(([name, qty]) => ({ item_id: shop.items[name], qty })),
       fulfillment: options.delivery ? 'delivery' : 'pickup',

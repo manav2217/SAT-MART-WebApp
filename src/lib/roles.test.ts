@@ -15,7 +15,7 @@ const ALL: Ability[] = [
 ]
 const allowed = (role: Parameters<typeof can>[0]) => ALL.filter((ability) => can(role, ability))
 
-// Mirrors backend app/modules/tenancy/permissions.py. If these differ the API
+// Mirrors backend app/modules/shop/permissions.py. If these differ the API
 // still refuses; the dashboard would only show a page that cannot load.
 describe('can', () => {
   it('lets the owner do everything', () => {

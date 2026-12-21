@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type SyntheticEvent } from 'react'
 import { api, unwrap } from '../api/client'
 import type { components } from '../api/schema'
-import { useStore } from '../app/store'
 import { fromPaise, toPaise } from '../lib/format'
 import {
   Button,
@@ -16,22 +15,16 @@ import {
 } from '../ui/kit'
 import { useToast } from '../ui/toast'
 
-type Rules = components['schemas']['StoreRulesOut']
+type Rules = components['schemas']['ShopSettingsOut']
 
 export function Settings() {
-  const { storeId } = useStore()
   const rules = useQuery({
-    queryKey: ['store', storeId, 'settings'],
-    queryFn: () =>
-      unwrap(
-        api.GET('/v1/admin/stores/{store_id}/settings', {
-          params: { path: { store_id: storeId } },
-        }),
-      ),
+    queryKey: ['shop', 'settings'],
+    queryFn: () => unwrap(api.GET('/v1/admin/settings')),
   })
   return (
     <>
-      <PageHeader title="Settings" subtitle="How this store takes orders." />
+      <PageHeader title="Settings" subtitle="How the shop takes orders." />
       {rules.isPending ? (
         <Spinner />
       ) : rules.isError ? (
@@ -50,10 +43,10 @@ export function parsePincodes(text: string): string[] | null {
 }
 
 function SettingsForm({ rules }: { rules: Rules }) {
-  const { storeId } = useStore()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [form, setForm] = useState({
+    name: rules.name,
     is_open: rules.is_open,
     delivery_enabled: rules.delivery_enabled,
     pickup_enabled: rules.pickup_enabled,
@@ -77,14 +70,16 @@ function SettingsForm({ rules }: { rules: Rules }) {
   const pincodes = parsePincodes(form.pincodes)
   const minutes = Number(form.window)
   const windowOk = Number.isInteger(minutes) && minutes >= 5 && minutes <= 120
-  const valid = fee !== null && minimum !== null && !freeAboveBad && pincodes !== null && windowOk
+  const nameOk = form.name.trim() !== ''
+  const valid =
+    nameOk && fee !== null && minimum !== null && !freeAboveBad && pincodes !== null && windowOk
 
   const save = useMutation({
     mutationFn: () =>
       unwrap(
-        api.PATCH('/v1/admin/stores/{store_id}/settings', {
-          params: { path: { store_id: storeId } },
+        api.PATCH('/v1/admin/settings', {
           body: {
+            name: form.name.trim(),
             is_open: form.is_open,
             delivery_enabled: form.delivery_enabled,
             pickup_enabled: form.pickup_enabled,
@@ -101,7 +96,9 @@ function SettingsForm({ rules }: { rules: Rules }) {
         }),
       ),
     onSuccess: (saved) => {
-      queryClient.setQueryData(['store', storeId, 'settings'], saved)
+      queryClient.setQueryData(['shop', 'settings'], saved)
+      // The name is shown in the frame, which reads it from the staff role.
+      void queryClient.invalidateQueries({ queryKey: ['staff-role'] })
       toast.done('Settings saved')
     },
     onError: toast.failed,
@@ -117,8 +114,17 @@ function SettingsForm({ rules }: { rules: Rules }) {
     >
       <Card className="space-y-4 p-5">
         <h2 className="text-lg font-bold">Taking orders</h2>
+        <TextField
+          label="Shop name"
+          hint="Shown in the customer app and on this dashboard."
+          required
+          maxLength={200}
+          error={nameOk ? null : 'The shop needs a name.'}
+          value={form.name}
+          onChange={(event) => set('name', event.target.value)}
+        />
         <Switch
-          label="Store is open"
+          label="Shop is open"
           hint="Off: customers can browse but not order."
           checked={form.is_open}
           onChange={(checked) => set('is_open', checked)}
@@ -129,12 +135,12 @@ function SettingsForm({ rules }: { rules: Rules }) {
           onChange={(checked) => set('delivery_enabled', checked)}
         />
         <Switch
-          label="Store pickup"
+          label="Shop pickup"
           checked={form.pickup_enabled}
           onChange={(checked) => set('pickup_enabled', checked)}
         />
         <Switch
-          label="Cash on delivery / pay at store"
+          label="Cash on delivery / pay at the shop"
           checked={form.cod_enabled}
           onChange={(checked) => set('cod_enabled', checked)}
         />
@@ -197,7 +203,7 @@ function SettingsForm({ rules }: { rules: Rules }) {
             onChange={(event) => set('phone', event.target.value)}
           />
           <TextField
-            label="Store address"
+            label="Shop address"
             maxLength={500}
             value={form.address}
             onChange={(event) => set('address', event.target.value)}

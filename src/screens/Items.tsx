@@ -3,7 +3,6 @@ import { Plus, Search } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
 import { api, unwrap } from '../api/client'
 import type { components } from '../api/schema'
-import { useStore } from '../app/store'
 import { fromPaise, qty, rupees, toPaise } from '../lib/format'
 import { ImagePicker } from '../ui/ImagePicker'
 import {
@@ -26,34 +25,27 @@ import { useToast } from '../ui/toast'
 type Item = components['schemas']['AdminItem']
 type Show = 'all' | 'hidden' | 'offers'
 
-export function useCategories(storeId: string) {
+export function useCategories() {
   return useQuery({
-    queryKey: ['store', storeId, 'categories'],
-    queryFn: () =>
-      unwrap(
-        api.GET('/v1/admin/stores/{store_id}/categories', {
-          params: { path: { store_id: storeId } },
-        }),
-      ),
+    queryKey: ['shop', 'categories'],
+    queryFn: () => unwrap(api.GET('/v1/admin/categories')),
   })
 }
 
 export function Items() {
-  const { storeId } = useStore()
   const [typed, setTyped] = useState('')
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [show, setShow] = useState<Show>('all')
   const [editing, setEditing] = useState<Item | 'new' | null>(null)
-  const categories = useCategories(storeId)
+  const categories = useCategories()
 
   const items = useInfiniteQuery({
-    queryKey: ['store', storeId, 'items', search, categoryId, show],
+    queryKey: ['shop', 'items', search, categoryId, show],
     queryFn: ({ pageParam }) =>
       unwrap(
-        api.GET('/v1/admin/stores/{store_id}/items', {
+        api.GET('/v1/admin/items', {
           params: {
-            path: { store_id: storeId },
             query: {
               q: search || undefined,
               category_id: categoryId || undefined,
@@ -220,7 +212,6 @@ function ItemDialog({
   categories: components['schemas']['AdminCategory'][]
   onClose: () => void
 }) {
-  const { storeId } = useStore()
   const toast = useToast()
   const queryClient = useQueryClient()
   // The billing software owns these fields of the items it sent.
@@ -266,21 +257,20 @@ function ItemDialog({
       }
       if (!item) {
         return unwrap(
-          api.POST('/v1/admin/stores/{store_id}/items', {
-            params: { path: { store_id: storeId } },
+          api.POST('/v1/admin/items', {
             body: { ...theirs, ...ours, gst_rate: 0 },
           }),
         )
       }
       return unwrap(
-        api.PATCH('/v1/admin/stores/{store_id}/items/{item_id}', {
-          params: { path: { store_id: storeId, item_id: item.id } },
+        api.PATCH('/v1/admin/items/{item_id}', {
+          params: { path: { item_id: item.id } },
           body: synced ? ours : { ...theirs, ...ours },
         }),
       )
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['store', storeId, 'items'] })
+      await queryClient.invalidateQueries({ queryKey: ['shop', 'items'] })
       toast.done(item ? 'Item saved' : 'Item added')
       onClose()
     },
@@ -304,7 +294,6 @@ function ItemDialog({
           </p>
         )}
         <ImagePicker
-          storeId={storeId}
           url={form.image_url}
           onUploaded={(image) =>
             setForm((c) => ({ ...c, image_path: image.path, image_url: image.url }))

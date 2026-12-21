@@ -2,31 +2,26 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Navigate } from '@tanstack/react-router'
 import { api, unwrap } from '../api/client'
-import { useMe, useMemberships } from '../app/store'
+import { useMe, useStaffRole } from '../app/shop'
 import { useAuth } from '../auth/context'
 import { forgetInviteCode, savedInviteCode } from '../lib/invite'
 import { ROLE_LABEL } from '../lib/roles'
 import { useToast } from '../ui/toast'
 import { Button, Card, Empty, ErrorNote, Spinner, TextField } from '../ui/kit'
 
-/** Where "/" goes: to the person's store, or to their invitations if they have none. */
+/** Where "/" goes: to the dashboard for staff, or to their invitations for anyone else. */
 export function Home() {
-  const memberships = useMemberships()
-  if (memberships.isPending) return <Spinner />
-  if (memberships.isError) {
+  const role = useStaffRole()
+  if (role.isPending) return <Spinner />
+  if (role.isError) {
     return (
       <div className="mx-auto max-w-md p-6">
-        <ErrorNote error={memberships.error} onRetry={() => void memberships.refetch()} />
+        <ErrorNote error={role.error} onRetry={() => void role.refetch()} />
       </div>
     )
   }
-  const first = memberships.data[0]
-  if (!first) return <Invitations />
-  return first.role === 'delivery' ? (
-    <Navigate to="/s/$storeId/deliveries" params={{ storeId: first.store_id }} replace />
-  ) : (
-    <Navigate to="/s/$storeId/overview" params={{ storeId: first.store_id }} replace />
-  )
+  if (!role.data) return <Invitations />
+  return <Navigate to={role.data.role === 'delivery' ? '/deliveries' : '/overview'} replace />
 }
 
 function Invitations() {
@@ -49,7 +44,7 @@ function Invitations() {
       ),
     onSuccess: () => {
       forgetInviteCode()
-      return queryClient.invalidateQueries({ queryKey: ['memberships'] })
+      return queryClient.invalidateQueries({ queryKey: ['staff-role'] })
     },
     onError: toast.failed,
   })
@@ -57,7 +52,7 @@ function Invitations() {
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
       <img src="/brand/logo_mark.png" alt="" className="mx-auto size-16" />
-      <h1 className="text-center text-2xl font-bold">Join a store</h1>
+      <h1 className="text-center text-2xl font-bold">Join the staff</h1>
       <Card>
         {invitations.isPending ? (
           <Spinner />
@@ -67,7 +62,7 @@ function Invitations() {
           </div>
         ) : invitations.data.length === 0 ? (
           <Empty title="No invitations yet">
-            Ask the store's owner to invite{' '}
+            Ask the shop's owner to invite{' '}
             <strong>{me.data?.email ?? 'the email address you signed in with'}</strong>, then come
             back here.
           </Empty>
@@ -86,7 +81,7 @@ function Invitations() {
               {invitations.data.map((invitation) => (
                 <li key={invitation.id} className="flex items-center justify-between gap-3 p-4">
                   <div>
-                    <p className="font-semibold">{invitation.store_name}</p>
+                    <p className="font-semibold">{invitation.shop_name}</p>
                     <p className="text-sm text-muted">As {ROLE_LABEL[invitation.role]}</p>
                   </div>
                   <Button

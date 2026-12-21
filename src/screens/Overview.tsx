@@ -2,18 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { api, unwrap } from '../api/client'
-import { LIVE, useStore } from '../app/store'
+import { LIVE } from '../app/shop'
 import { ago, qty, rupees, weekday } from '../lib/format'
 import { Card, ErrorNote, PageHeader, Spinner } from '../ui/kit'
 
 export function Overview() {
-  const { storeId } = useStore()
   const stats = useQuery({
-    queryKey: ['store', storeId, 'stats'],
-    queryFn: () =>
-      unwrap(
-        api.GET('/v1/admin/stores/{store_id}/stats', { params: { path: { store_id: storeId } } }),
-      ),
+    queryKey: ['shop', 'stats'],
+    queryFn: () => unwrap(api.GET('/v1/admin/stats')),
     refetchInterval: LIVE,
   })
   if (stats.isPending) return <Spinner />
@@ -23,7 +19,7 @@ export function Overview() {
 
   return (
     <>
-      <PageHeader title="Overview" subtitle="Today, in the store's own time." />
+      <PageHeader title="Overview" subtitle="Today, in the shop's own time." />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Orders today" value={String(s.today_orders)} />
         <Tile label="Sales today" value={rupees(s.today_revenue_paise)} />
@@ -32,11 +28,7 @@ export function Overview() {
           value={String(s.new_orders)}
           highlight={s.new_orders > 0}
           note={
-            <Link
-              to="/s/$storeId/orders"
-              params={{ storeId }}
-              className="text-teal hover:underline"
-            >
+            <Link to="/orders" className="text-teal hover:underline">
               {s.open_orders} open in all
             </Link>
           }

@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
 import { api, unwrap } from '../api/client'
-import { LIVE, useStore } from '../app/store'
+import { LIVE, useStaff } from '../app/shop'
 import { ago, qty, rupees, when } from '../lib/format'
 import {
   ORDER_FILTERS,
@@ -46,7 +46,6 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
 }
 
 export function Orders({ filter, orderId }: { filter: string; orderId?: string }) {
-  const { storeId } = useStore()
   const navigate = useNavigate()
   const [typed, setTyped] = useState('')
   const [search, setSearch] = useState('')
@@ -54,12 +53,11 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
   if (!chosen) throw new Error('no order filters')
 
   const orders = useInfiniteQuery({
-    queryKey: ['store', storeId, 'orders', 'list', chosen.key, search],
+    queryKey: ['shop', 'orders', 'list', chosen.key, search],
     queryFn: ({ pageParam }) =>
       unwrap(
-        api.GET('/v1/admin/stores/{store_id}/orders', {
+        api.GET('/v1/admin/orders', {
           params: {
-            path: { store_id: storeId },
             query: {
               // Searching looks through every order, whatever tab is open.
               status: search ? undefined : chosen.statuses,
@@ -75,8 +73,7 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
     refetchInterval: LIVE,
   })
   const rows = orders.data?.pages.flatMap((page) => page.items) ?? []
-  const close = () =>
-    void navigate({ to: '/s/$storeId/orders', params: { storeId }, search: { filter } })
+  const close = () => void navigate({ to: '/orders', search: { filter } })
 
   return (
     <>
@@ -110,8 +107,7 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
             key={f.key}
             role="tab"
             aria-selected={!search && f.key === chosen.key}
-            to="/s/$storeId/orders"
-            params={{ storeId }}
+            to="/orders"
             search={{ filter: f.key }}
             className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${
               !search && f.key === chosen.key
@@ -138,8 +134,8 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
             {rows.map((order) => (
               <li key={order.id}>
                 <Link
-                  to="/s/$storeId/orders/$orderId"
-                  params={{ storeId, orderId: order.id }}
+                  to="/orders/$orderId"
+                  params={{ orderId: order.id }}
                   search={{ filter }}
                   className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-pearl sm:grid-cols-[6rem_1fr_auto_6rem]"
                 >
@@ -150,7 +146,7 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
                     <span className="font-medium text-ink">
                       {order.customer_name ?? 'Customer'}
                     </span>{' '}
-                    · {order.fulfillment === 'delivery' ? 'Home delivery' : 'Store pickup'} ·{' '}
+                    · {order.fulfillment === 'delivery' ? 'Home delivery' : 'Shop pickup'} ·{' '}
                     {howPaid(order)} · {ago(order.created_at)}
                     <span className="font-semibold text-ink sm:hidden">
                       {' '}
@@ -185,31 +181,29 @@ export function Orders({ filter, orderId }: { filter: string; orderId?: string }
 }
 
 function OrderDetail({ orderId }: { orderId: string }) {
-  const store = useStore()
-  const { storeId } = store
+  const staff = useStaff()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [cancelling, setCancelling] = useState(false)
-  const key = ['store', storeId, 'orders', 'one', orderId]
-  const path = { store_id: storeId, order_id: orderId }
+  const key = ['shop', 'orders', 'one', orderId]
+  const path = { order_id: orderId }
 
   const order = useQuery({
     queryKey: key,
-    queryFn: () =>
-      unwrap(api.GET('/v1/admin/stores/{store_id}/orders/{order_id}', { params: { path } })),
+    queryFn: () => unwrap(api.GET('/v1/admin/orders/{order_id}', { params: { path } })),
     refetchInterval: LIVE,
   })
 
   const saved = (updated: Order, text: string) => {
     queryClient.setQueryData(key, updated)
-    void queryClient.invalidateQueries({ queryKey: ['store', storeId, 'orders', 'list'] })
-    void queryClient.invalidateQueries({ queryKey: ['store', storeId, 'stats'] })
+    void queryClient.invalidateQueries({ queryKey: ['shop', 'orders', 'list'] })
+    void queryClient.invalidateQueries({ queryKey: ['shop', 'stats'] })
     toast.done(text)
   }
   const move = useMutation({
     mutationFn: (change: { status: OrderStatus; note?: string }) =>
       unwrap(
-        api.POST('/v1/admin/stores/{store_id}/orders/{order_id}/status', {
+        api.POST('/v1/admin/orders/{order_id}/status', {
           params: { path },
           body: change,
         }),
@@ -223,7 +217,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
   const cash = useMutation({
     mutationFn: () =>
       unwrap(
-        api.POST('/v1/admin/stores/{store_id}/orders/{order_id}/payment-received', {
+        api.POST('/v1/admin/orders/{order_id}/payment-received', {
           params: { path },
         }),
       ),
@@ -232,9 +226,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
   })
   const refund = useMutation({
     mutationFn: () =>
-      unwrap(
-        api.POST('/v1/admin/stores/{store_id}/orders/{order_id}/refunded', { params: { path } }),
-      ),
+      unwrap(api.POST('/v1/admin/orders/{order_id}/refunded', { params: { path } })),
     onSuccess: (updated) => saved(updated, 'Refund recorded'),
     onError: toast.failed,
   })
@@ -265,7 +257,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
         </div>
         <div>
           <p className="font-semibold">
-            {o.fulfillment === 'delivery' ? 'Deliver to' : 'Collected at the store'}
+            {o.fulfillment === 'delivery' ? 'Deliver to' : 'Collected at the shop'}
           </p>
           {addressLines(o.address).map((line) => (
             <p key={line} className="text-muted">
@@ -341,7 +333,7 @@ function OrderDetail({ orderId }: { orderId: string }) {
             Payment received
           </Button>
         )}
-        {o.payment_status === 'refund_pending' && store.can('refunds') && (
+        {o.payment_status === 'refund_pending' && staff.can('refunds') && (
           <Button busy={refund.isPending} disabled={busy} onClick={() => refund.mutate()}>
             Refund made
           </Button>

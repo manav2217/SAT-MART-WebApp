@@ -59,7 +59,7 @@ export function howPaid(order: Common): string {
     return order.payment_status === 'paid' ? 'Paid online' : 'Online, not paid'
   }
   if (order.payment_status === 'paid') return 'Cash received'
-  return order.fulfillment === 'pickup' ? 'Pay at store' : 'Cash on delivery'
+  return order.fulfillment === 'pickup' ? 'Pay at the shop' : 'Cash on delivery'
 }
 
 /** The filters above the order list. `statuses` empty means every status. */

@@ -3,7 +3,6 @@ import { Plus } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
 import { api, unwrap } from '../api/client'
 import type { components } from '../api/schema'
-import { useStore } from '../app/store'
 import { ImagePicker } from '../ui/ImagePicker'
 import {
   Badge,
@@ -24,8 +23,7 @@ import { useCategories } from './Items'
 type Category = components['schemas']['AdminCategory']
 
 export function Categories() {
-  const { storeId } = useStore()
-  const categories = useCategories(storeId)
+  const categories = useCategories()
   const [editing, setEditing] = useState<Category | 'new' | null>(null)
 
   return (
@@ -84,7 +82,6 @@ export function Categories() {
 }
 
 function CategoryDialog({ category, onClose }: { category: Category | null; onClose: () => void }) {
-  const { storeId } = useStore()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [name, setName] = useState(category?.name ?? '')
@@ -96,7 +93,7 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
   })
   const orderOk = /^\d{1,6}$/.test(order.trim())
   const done = async (text: string) => {
-    await queryClient.invalidateQueries({ queryKey: ['store', storeId, 'categories'] })
+    await queryClient.invalidateQueries({ queryKey: ['shop', 'categories'] })
     toast.done(text)
     onClose()
   }
@@ -111,14 +108,13 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
       }
       return category
         ? unwrap(
-            api.PATCH('/v1/admin/stores/{store_id}/categories/{category_id}', {
-              params: { path: { store_id: storeId, category_id: category.id } },
+            api.PATCH('/v1/admin/categories/{category_id}', {
+              params: { path: { category_id: category.id } },
               body,
             }),
           )
         : unwrap(
-            api.POST('/v1/admin/stores/{store_id}/categories', {
-              params: { path: { store_id: storeId } },
+            api.POST('/v1/admin/categories', {
               body,
             }),
           )
@@ -129,8 +125,8 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
   const remove = useMutation({
     mutationFn: (id: string) =>
       unwrap(
-        api.DELETE('/v1/admin/stores/{store_id}/categories/{category_id}', {
-          params: { path: { store_id: storeId, category_id: id } },
+        api.DELETE('/v1/admin/categories/{category_id}', {
+          params: { path: { category_id: id } },
         }),
       ),
     onSuccess: () => done('Category deleted'),
@@ -146,11 +142,7 @@ function CategoryDialog({ category, onClose }: { category: Category | null; onCl
           if (name.trim() && orderOk) save.mutate()
         }}
       >
-        <ImagePicker
-          storeId={storeId}
-          url={image.url}
-          onUploaded={(uploaded) => setImage(uploaded)}
-        />
+        <ImagePicker url={image.url} onUploaded={(uploaded) => setImage(uploaded)} />
         <TextField
           label="Name shown in app"
           required

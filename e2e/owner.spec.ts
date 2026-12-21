@@ -13,10 +13,10 @@ test('someone who is not signed in is sent to the sign-in page', async ({ page }
     if (request.url().includes('/v1/')) requests.push(request.url())
   })
 
-  await page.goto(`/s/${shop.storeId}/orders`)
+  await page.goto('/orders')
 
   await expect(page).toHaveURL(/\/login$/)
-  await expect(page.getByRole('heading', { name: 'Store dashboard' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Shop dashboard' })).toBeVisible()
   // Nothing was asked of the API without a login.
   expect(requests).toEqual([])
 
@@ -29,7 +29,7 @@ test('the owner lands on the overview and sees today in numbers', async ({ page 
   await placeOrder(shop, [['Tata Salt', 2]])
   await signIn(page, shop.owner)
 
-  await expect(page).toHaveURL(new RegExp(`/s/${shop.storeId}/overview$`))
+  await expect(page).toHaveURL(/\/overview$/)
   const tile = (label: string) => page.locator('section', { hasText: label }).first()
   await expect(tile('Orders today')).toContainText('1')
   await expect(tile('Sales today')).toContainText('₹54')
@@ -75,7 +75,7 @@ test('an order is taken from new to collected, one step at a time', async ({ pag
 test('an order is cancelled with a reason, and searching finds it', async ({ page }) => {
   const order = await placeOrder(shop, [['Tata Salt', 1]], { delivery: true, name: 'Bina Shah' })
   await signIn(page, shop.owner)
-  await page.goto(`/s/${shop.storeId}/orders`)
+  await page.goto('/orders')
 
   await page.getByLabel('Search orders').fill('bina')
   await page.getByLabel('Search orders').press('Enter')
@@ -153,11 +153,7 @@ test('items, categories and settings are edited and stay changed', async ({ page
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
   await expect(row).toContainText('Hidden')
   // Customers no longer see it.
-  const catalogue = await call<{ items: { name: string }[] }>(
-    'anyone',
-    'GET',
-    `/v1/stores/${shop.storeId}/items`,
-  )
+  const catalogue = await call<{ items: { name: string }[] }>('anyone', 'GET', '/v1/shop/items')
   expect(catalogue.items.map((item) => item.name)).not.toContain('Lays Classic')
 
   await page.getByRole('link', { name: 'Settings' }).click()
@@ -165,13 +161,13 @@ test('items, categories and settings are edited and stay changed', async ({ page
   await page.getByLabel('Delivery pincodes').fill('388001, 3880')
   await expect(page.getByText('Each pincode is 6 digits')).toBeVisible()
   await page.getByLabel('Delivery pincodes').fill('388001, 388120')
-  await page.getByLabel('Store pickup').uncheck()
+  await page.getByLabel('Shop pickup').uncheck()
   await page.getByRole('button', { name: 'Save settings' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Settings saved' })).toBeVisible()
   await page.reload()
   await expect(page.getByLabel('Delivery fee ₹')).toHaveValue('25')
   await expect(page.getByLabel('Delivery pincodes')).toHaveValue('388001, 388120')
-  await expect(page.getByLabel('Store pickup')).not.toBeChecked()
+  await expect(page.getByLabel('Shop pickup')).not.toBeChecked()
 })
 
 test('the owner invites someone, who joins; then changes their role and removes them', async ({
@@ -196,7 +192,7 @@ test('the owner invites someone, who joins; then changes their role and removes 
   const kiran = await theirs.newPage()
   await kiran.goto(link)
   await signIn(kiran, token(`kiran-${Date.now()}`, email))
-  await expect(kiran.getByRole('heading', { name: 'Join a store' })).toBeVisible()
+  await expect(kiran.getByRole('heading', { name: 'Join the staff' })).toBeVisible()
   await expect(kiran.getByLabel('Invitation code')).not.toHaveValue('')
   await kiran.getByRole('button', { name: 'Accept' }).click()
   await expect(kiran).toHaveURL(/\/deliveries$/)
@@ -231,8 +227,8 @@ test('a key for the shop computer is shown once', async ({ page }) => {
   // The list never shows the whole key again.
   await expect(page.getByText('Shop PC')).toBeVisible()
   await expect(page.getByText(key)).toHaveCount(0)
-  const identity = await call<{ store_id: string }>(key, 'GET', '/v1/agent/whoami')
-  expect(identity.store_id).toBe(shop.storeId)
+  const identity = await call<{ shop_name: string }>(key, 'GET', '/v1/agent/whoami')
+  expect(identity.shop_name).toBe('Test Mart')
 })
 
 test('staff and managers see only what their role allows', async ({ page }) => {
@@ -249,11 +245,8 @@ test('staff and managers see only what their role allows', async ({ page }) => {
     'Sync',
   ])
   // Typing the address of a page that is not theirs gets a refusal from the API, not the data.
-  await page.goto(`/s/${shop.storeId}/staff`)
+  await page.goto('/staff')
   await expect(page.getByRole('alert')).toContainText('Your role does not allow this')
-  // A store they do not work at does not exist for them.
-  await page.goto('/s/00000000-0000-7000-8000-000000000000/overview')
-  await expect(page.getByText('Store not found')).toBeVisible()
 })
 
 test('a banner is added with a picture, and customers get it', async ({ page }) => {
@@ -281,7 +274,7 @@ test('a banner is added with a picture, and customers get it', async ({ page }) 
   const shown = await call<{ title: string; image_url: string }[]>(
     'anyone',
     'GET',
-    `/v1/stores/${shop.storeId}/banners`,
+    '/v1/shop/banners',
   )
   expect(shown.map((banner) => banner.title)).toEqual(['Diwali offers'])
 })

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { UserPlus } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
 import { api, unwrap } from '../api/client'
-import { useMe, useStore } from '../app/store'
+import { useMe, useStaff } from '../app/shop'
 import { when } from '../lib/format'
 import { inviteLink } from '../lib/invite'
 import { ROLE_HELP, ROLE_LABEL, type Role } from '../lib/roles'
@@ -24,31 +24,29 @@ import { useToast } from '../ui/toast'
 const ROLES: Role[] = ['owner', 'manager', 'staff', 'delivery']
 
 export function Staff() {
-  const store = useStore()
-  const { storeId } = store
+  const staff = useStaff()
   const me = useMe()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const manage = store.can('manage-members')
+  const manage = staff.can('manage-members')
   const [inviting, setInviting] = useState(false)
-  const path = { store_id: storeId }
 
   const members = useQuery({
-    queryKey: ['store', storeId, 'members'],
-    queryFn: () => unwrap(api.GET('/v1/admin/stores/{store_id}/members', { params: { path } })),
+    queryKey: ['shop', 'members'],
+    queryFn: () => unwrap(api.GET('/v1/admin/members')),
   })
   const invitations = useQuery({
-    queryKey: ['store', storeId, 'invitations'],
-    queryFn: () => unwrap(api.GET('/v1/admin/stores/{store_id}/invitations', { params: { path } })),
+    queryKey: ['shop', 'invitations'],
+    queryFn: () => unwrap(api.GET('/v1/admin/invitations')),
     enabled: manage,
   })
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['store', storeId, 'members'] })
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['shop', 'members'] })
 
   const changeRole = useMutation({
     mutationFn: (change: { userId: string; role: Role }) =>
       unwrap(
-        api.PATCH('/v1/admin/stores/{store_id}/members/{user_id}', {
-          params: { path: { ...path, user_id: change.userId } },
+        api.PATCH('/v1/admin/members/{user_id}', {
+          params: { path: { user_id: change.userId } },
           body: { role: change.role },
         }),
       ),
@@ -61,8 +59,8 @@ export function Staff() {
   const remove = useMutation({
     mutationFn: (userId: string) =>
       unwrap(
-        api.DELETE('/v1/admin/stores/{store_id}/members/{user_id}', {
-          params: { path: { ...path, user_id: userId } },
+        api.DELETE('/v1/admin/members/{user_id}', {
+          params: { path: { user_id: userId } },
         }),
       ),
     onSuccess: () => {
@@ -74,11 +72,11 @@ export function Staff() {
   const cancel = useMutation({
     mutationFn: (id: string) =>
       unwrap(
-        api.DELETE('/v1/admin/stores/{store_id}/invitations/{invitation_id}', {
-          params: { path: { ...path, invitation_id: id } },
+        api.DELETE('/v1/admin/invitations/{invitation_id}', {
+          params: { path: { invitation_id: id } },
         }),
       ),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['store', storeId, 'invitations'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['shop', 'invitations'] }),
     onError: toast.failed,
   })
 
@@ -144,7 +142,7 @@ export function Staff() {
                         busy={remove.isPending && remove.variables === member.user_id}
                         onClick={() => {
                           if (
-                            window.confirm(`Remove ${name}? They will lose access to this store.`)
+                            window.confirm(`Remove ${name}? They will lose their staff access.`)
                           ) {
                             remove.mutate(member.user_id)
                           }
@@ -207,7 +205,6 @@ export function Staff() {
 }
 
 function InviteDialog({ onClose }: { onClose: () => void }) {
-  const { storeId } = useStore()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [email, setEmail] = useState('')
@@ -216,13 +213,12 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
   const invite = useMutation({
     mutationFn: () =>
       unwrap(
-        api.POST('/v1/admin/stores/{store_id}/invitations', {
-          params: { path: { store_id: storeId } },
+        api.POST('/v1/admin/invitations', {
           body: { email: email.trim(), role },
         }),
       ),
     onSuccess: async (invitation) => {
-      await queryClient.invalidateQueries({ queryKey: ['store', storeId, 'invitations'] })
+      await queryClient.invalidateQueries({ queryKey: ['shop', 'invitations'] })
       setSent({ email: invitation.email, link: inviteLink(invitation.code, invitation.accept_url) })
     },
     onError: toast.failed,

@@ -1,7 +1,7 @@
 # SAT MART web dashboard
 
-The dashboard shop staff use in a browser: orders, deliveries, items, categories,
-banners, staff, sync and store settings. It talks only to the SAT MART API
+The dashboard SAT MART's staff use in a browser: orders, deliveries, items,
+categories, banners, staff, sync and shop settings. It talks only to the SAT MART API
 (the `backend` repository); it has no database access of its own.
 
 React 19, TypeScript, Vite, Tailwind, TanStack Query and Router. Sign-in is
@@ -21,10 +21,10 @@ You need Node 22 (`nvm use`) and Docker.
    docker compose up -d --build
    ```
 
-2. Create a shop to work with (once). Note the `store_id` it prints:
+2. Name the shop and make `owner-1` its owner (once; safe to run again):
 
    ```bash
-   docker compose exec api python -m app.cli create-tenant --name "Demo Mart" --slug demo --owner-subject owner-1
+   docker compose exec api python -m app.cli setup-shop --name "SAT MART" --owner-subject owner-1
    ```
 
 3. Start the dashboard, in this repository:
@@ -89,8 +89,10 @@ npm run e2e
 - `npm test` - unit tests (Vitest): money and time formatting, order rules, roles, the API client.
 - `npm run e2e` - browser tests (Playwright) that click through every screen
   against the real local API. The API must be running (`docker compose up` in
-  `backend`); each run creates its own shops, named `e2e-…`, in the local
-  database. First time only: `npx playwright install chromium`.
+  `backend`). **Each test file empties the local database's shop data** (items,
+  orders, staff, settings) and sets the shop up again as "Test Mart", so run
+  `setup-shop` again afterwards if you want your own local data back. It only
+  ever touches the Docker database. First time only: `npx playwright install chromium`.
 
 CI runs all of these. Its browser tests use the API built from the backend
 repository's `main`.
@@ -120,7 +122,7 @@ API's own description, so a call the API does not offer fails to compile.
 src/
   api/       client.ts (the one way to call the API), schema.d.ts (generated)
   auth/      sign-in behind one interface: supabase.ts, local.ts
-  app/       router, the shell (menu, store switcher), current store
+  app/       router, the shell (menu, account), the signed-in person's staff role
   screens/   one file per page
   lib/       formatting, order rules, roles - no React
   ui/        the few shared building blocks

@@ -21,7 +21,7 @@ import { Settings } from '../screens/Settings'
 import { Staff } from '../screens/Staff'
 import { Sync } from '../screens/Sync'
 import { Empty, Spinner } from '../ui/kit'
-import { StoreLayout } from './Shell'
+import { StaffLayout } from './Shell'
 
 /** Everything except the sign-in page needs a signed-in person, and the other way round. */
 function Root() {
@@ -49,10 +49,11 @@ const root = createRootRoute({
 })
 const login = createRoute({ getParentRoute: () => root, path: '/login', component: Login })
 const home = createRoute({ getParentRoute: () => root, path: '/', component: Home })
-const store = createRoute({
+/** Every dashboard page: needs a staff role, and draws the frame around the page. */
+const staff = createRoute({
   getParentRoute: () => root,
-  path: '/s/$storeId',
-  component: StoreLayout,
+  id: 'staff',
+  component: StaffLayout,
 })
 
 type OrdersSearch = { filter?: string }
@@ -61,7 +62,7 @@ const ordersSearch = (search: Record<string, unknown>): OrdersSearch => ({
 })
 
 const orders = createRoute({
-  getParentRoute: () => store,
+  getParentRoute: () => staff,
   path: 'orders',
   validateSearch: ordersSearch,
   component: function OrdersPage() {
@@ -69,7 +70,7 @@ const orders = createRoute({
   },
 })
 const order = createRoute({
-  getParentRoute: () => store,
+  getParentRoute: () => staff,
   path: 'orders/$orderId',
   validateSearch: ordersSearch,
   component: function OrderPage() {
@@ -78,12 +79,12 @@ const order = createRoute({
 })
 
 const page = <Path extends string>(path: Path, component: () => React.JSX.Element) =>
-  createRoute({ getParentRoute: () => store, path, component })
+  createRoute({ getParentRoute: () => staff, path, component })
 
 const routeTree = root.addChildren([
   login,
   home,
-  store.addChildren([
+  staff.addChildren([
     page('overview', Overview),
     orders,
     order,

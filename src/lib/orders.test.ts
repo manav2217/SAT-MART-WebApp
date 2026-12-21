@@ -104,7 +104,7 @@ describe('howPaid', () => {
   })
 
   it('tells cash from online, and paid from not', () => {
-    expect(howPaid(order())).toBe('Pay at store')
+    expect(howPaid(order())).toBe('Pay at the shop')
     expect(howPaid(order({ fulfillment: 'delivery' }))).toBe('Cash on delivery')
     expect(howPaid(order({ payment_status: 'paid' }))).toBe('Cash received')
     expect(howPaid(order({ payment_method: 'online', payment_status: 'paid' }))).toBe('Paid online')

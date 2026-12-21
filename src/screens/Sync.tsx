@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, KeyRound, RefreshCw } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
 import { api, unwrap } from '../api/client'
-import { useStore } from '../app/store'
+import { useStaff } from '../app/shop'
 import { ago, when } from '../lib/format'
 import {
   Badge,
@@ -25,14 +25,13 @@ const STATUS = {
 } as const
 
 export function Sync() {
-  const store = useStore()
-  const { storeId } = store
+  const staff = useStaff()
   const runs = useQuery({
-    queryKey: ['store', storeId, 'sync-runs'],
+    queryKey: ['shop', 'sync-runs'],
     queryFn: () =>
       unwrap(
-        api.GET('/v1/admin/stores/{store_id}/sync-runs', {
-          params: { path: { store_id: storeId }, query: { limit: 30 } },
+        api.GET('/v1/admin/sync-runs', {
+          params: { query: { limit: 30 } },
         }),
       ),
   })
@@ -89,32 +88,26 @@ export function Sync() {
           </div>
         )}
       </Card>
-      {store.can('agent-keys') && <AgentKeys />}
+      {staff.can('agent-keys') && <AgentKeys />}
     </>
   )
 }
 
 function AgentKeys() {
-  const { storeId } = useStore()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [creating, setCreating] = useState(false)
   const [fresh, setFresh] = useState<string | null>(null)
-  const key = ['store', storeId, 'agent-keys']
+  const key = ['shop', 'agent-keys']
   const keys = useQuery({
     queryKey: key,
-    queryFn: () =>
-      unwrap(
-        api.GET('/v1/admin/stores/{store_id}/agent-keys', {
-          params: { path: { store_id: storeId } },
-        }),
-      ),
+    queryFn: () => unwrap(api.GET('/v1/admin/agent-keys')),
   })
   const revoke = useMutation({
     mutationFn: (id: string) =>
       unwrap(
-        api.DELETE('/v1/admin/stores/{store_id}/agent-keys/{key_id}', {
-          params: { path: { store_id: storeId, key_id: id } },
+        api.DELETE('/v1/admin/agent-keys/{key_id}', {
+          params: { path: { key_id: id } },
         }),
       ),
     onSuccess: () => {
@@ -221,14 +214,12 @@ function NewKeyDialog({
   onClose: () => void
   onCreated: (key: string) => void
 }) {
-  const { storeId } = useStore()
   const toast = useToast()
   const [name, setName] = useState('Shop PC')
   const create = useMutation({
     mutationFn: () =>
       unwrap(
-        api.POST('/v1/admin/stores/{store_id}/agent-keys', {
-          params: { path: { store_id: storeId } },
+        api.POST('/v1/admin/agent-keys', {
           body: { name: name.trim() },
         }),
       ),

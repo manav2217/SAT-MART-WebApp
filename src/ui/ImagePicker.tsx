@@ -8,12 +8,10 @@ const MAX_BYTES = 5 * 1024 * 1024
 
 /** Uploads a picture as soon as it is chosen and hands back its stored path. */
 export function ImagePicker({
-  storeId,
   url,
   onUploaded,
   wide = false,
 }: {
-  storeId: string
   url: string | null
   onUploaded: (image: { path: string; url: string }) => void
   wide?: boolean
@@ -30,7 +28,7 @@ export function ImagePicker({
     }
     setBusy(true)
     try {
-      onUploaded(await uploadImage(storeId, file))
+      onUploaded(await uploadImage(file))
     } catch (error) {
       toast.failed(error)
     } finally {

@@ -3,7 +3,6 @@ import { Plus } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
 import { api, unwrap } from '../api/client'
 import type { components } from '../api/schema'
-import { useStore } from '../app/store'
 import { ImagePicker } from '../ui/ImagePicker'
 import {
   Badge,
@@ -25,15 +24,11 @@ import { useCategories } from './Items'
 type Banner = components['schemas']['AdminBanner']
 
 export function Banners() {
-  const { storeId } = useStore()
   const [editing, setEditing] = useState<Banner | 'new' | null>(null)
-  const categories = useCategories(storeId)
+  const categories = useCategories()
   const banners = useQuery({
-    queryKey: ['store', storeId, 'banners'],
-    queryFn: () =>
-      unwrap(
-        api.GET('/v1/admin/stores/{store_id}/banners', { params: { path: { store_id: storeId } } }),
-      ),
+    queryKey: ['shop', 'banners'],
+    queryFn: () => unwrap(api.GET('/v1/admin/banners')),
   })
   const categoryName = new Map((categories.data ?? []).map((c) => [c.id, c.name]))
 
@@ -98,7 +93,6 @@ function BannerDialog({
   categories: components['schemas']['AdminCategory'][]
   onClose: () => void
 }) {
-  const { storeId } = useStore()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [title, setTitle] = useState(banner?.title ?? '')
@@ -111,7 +105,7 @@ function BannerDialog({
   })
   const orderOk = /^\d{1,6}$/.test(order.trim())
   const done = async (text: string) => {
-    await queryClient.invalidateQueries({ queryKey: ['store', storeId, 'banners'] })
+    await queryClient.invalidateQueries({ queryKey: ['shop', 'banners'] })
     toast.done(text)
     onClose()
   }
@@ -129,14 +123,13 @@ function BannerDialog({
       }
       return banner
         ? unwrap(
-            api.PATCH('/v1/admin/stores/{store_id}/banners/{banner_id}', {
-              params: { path: { store_id: storeId, banner_id: banner.id } },
+            api.PATCH('/v1/admin/banners/{banner_id}', {
+              params: { path: { banner_id: banner.id } },
               body,
             }),
           )
         : unwrap(
-            api.POST('/v1/admin/stores/{store_id}/banners', {
-              params: { path: { store_id: storeId } },
+            api.POST('/v1/admin/banners', {
               body,
             }),
           )
@@ -147,8 +140,8 @@ function BannerDialog({
   const remove = useMutation({
     mutationFn: (id: string) =>
       unwrap(
-        api.DELETE('/v1/admin/stores/{store_id}/banners/{banner_id}', {
-          params: { path: { store_id: storeId, banner_id: id } },
+        api.DELETE('/v1/admin/banners/{banner_id}', {
+          params: { path: { banner_id: id } },
         }),
       ),
     onSuccess: () => done('Banner deleted'),
@@ -164,12 +157,7 @@ function BannerDialog({
           if (orderOk) save.mutate()
         }}
       >
-        <ImagePicker
-          storeId={storeId}
-          url={image.url}
-          wide
-          onUploaded={(uploaded) => setImage(uploaded)}
-        />
+        <ImagePicker url={image.url} wide onUploaded={(uploaded) => setImage(uploaded)} />
         <TextField
           label="Title (optional)"
           maxLength={200}

@@ -20,20 +20,20 @@ afterEach(() => {
 
 describe('unwrap', () => {
   it('returns the data and sends the current token', async () => {
-    const fetcher = serverSays(200, [{ store_id: 's1' }])
+    const fetcher = serverSays(200, { role: 'owner', shop_name: 'SAT MART' })
     setTokenSource(() => Promise.resolve('token-1'))
 
-    const data = await unwrap(api.GET('/v1/me/memberships'))
+    const data = await unwrap(api.GET('/v1/me/staff'))
 
-    expect(data).toEqual([{ store_id: 's1' }])
+    expect(data).toEqual({ role: 'owner', shop_name: 'SAT MART' })
     const request = fetcher.mock.calls[0]?.[0] as Request
-    expect(request.url).toMatch(/\/v1\/me\/memberships$/)
+    expect(request.url).toMatch(/\/v1\/me\/staff$/)
     expect(request.headers.get('Authorization')).toBe('Bearer token-1')
   })
 
   it('sends no Authorization header when signed out', async () => {
-    const fetcher = serverSays(200, [])
-    await unwrap(api.GET('/v1/me/memberships'))
+    const fetcher = serverSays(200, null)
+    await unwrap(api.GET('/v1/me/staff'))
     expect((fetcher.mock.calls[0]?.[0] as Request).headers.has('Authorization')).toBe(false)
   })
 
@@ -46,7 +46,7 @@ describe('unwrap', () => {
       request_id: 'r-1',
     })
 
-    const error = await unwrap(api.GET('/v1/me/memberships')).catch((e: unknown) => e)
+    const error = await unwrap(api.GET('/v1/me/staff')).catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(ApiError)
     expect(error).toMatchObject({
@@ -62,7 +62,7 @@ describe('unwrap', () => {
       'fetch',
       vi.fn(() => Promise.resolve(new Response('<html>Bad gateway</html>', { status: 502 }))),
     )
-    const error = await unwrap(api.GET('/v1/me/memberships')).catch((e: unknown) => e)
+    const error = await unwrap(api.GET('/v1/me/staff')).catch((e: unknown) => e)
     expect(error).toMatchObject({ status: 502, code: 'http.502', title: 'Something went wrong' })
   })
 
@@ -71,7 +71,7 @@ describe('unwrap', () => {
       'fetch',
       vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
     )
-    await expect(unwrap(api.GET('/v1/me/memberships'))).rejects.toBeInstanceOf(NetworkError)
+    await expect(unwrap(api.GET('/v1/me/staff'))).rejects.toBeInstanceOf(NetworkError)
   })
 })
 
@@ -100,18 +100,18 @@ describe('uploadImage', () => {
     const fetcher = serverSays(201, { path: 'p/salt.png', url: '/media/p/salt.png' })
     setTokenSource(() => Promise.resolve('token-1'))
 
-    await expect(uploadImage('s1', file)).resolves.toEqual({
+    await expect(uploadImage(file)).resolves.toEqual({
       path: 'p/salt.png',
       url: '/media/p/salt.png',
     })
     const [url, init] = fetcher.mock.calls[0] ?? []
-    expect(url).toMatch(/\/v1\/admin\/stores\/s1\/images$/)
+    expect(url).toMatch(/\/v1\/admin\/images$/)
     expect(init?.body).toBe(file)
     expect(init?.headers).toEqual({ 'Content-Type': 'image/png', Authorization: 'Bearer token-1' })
   })
 
   it('throws what the API said when the picture is refused', async () => {
     serverSays(413, { title: 'The picture is too large', code: 'image.too_large', status: 413 })
-    await expect(uploadImage('s1', file)).rejects.toMatchObject({ code: 'image.too_large' })
+    await expect(uploadImage(file)).rejects.toMatchObject({ code: 'image.too_large' })
   })
 })

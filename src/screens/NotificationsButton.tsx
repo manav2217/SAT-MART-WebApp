@@ -3,26 +3,25 @@ import { useNavigate } from '@tanstack/react-router'
 import { Bell } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { api, unwrap } from '../api/client'
-import { LIVE, useStore } from '../app/store'
+import { LIVE } from '../app/shop'
 import { ago } from '../lib/format'
 import { Button, Empty, IconButton } from '../ui/kit'
 import { useToast } from '../ui/toast'
 
-/** The bell: the store's notification list, and a pop-up message when a new one arrives. */
+/** The bell: the shop's notification list, and a pop-up message when a new one arrives. */
 export function NotificationsButton() {
-  const { storeId } = useStore()
   const navigate = useNavigate()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
-  const key = ['store', storeId, 'notifications']
+  const key = ['shop', 'notifications']
 
   const notices = useQuery({
     queryKey: key,
     queryFn: () =>
       unwrap(
-        api.GET('/v1/admin/stores/{store_id}/notifications', {
-          params: { path: { store_id: storeId }, query: { limit: 30 } },
+        api.GET('/v1/admin/notifications', {
+          params: { query: { limit: 30 } },
         }),
       ),
     refetchInterval: LIVE,
@@ -30,8 +29,7 @@ export function NotificationsButton() {
   const markRead = useMutation({
     mutationFn: () =>
       unwrap(
-        api.POST('/v1/admin/stores/{store_id}/notifications/read', {
-          params: { path: { store_id: storeId } },
+        api.POST('/v1/admin/notifications/read', {
           body: {},
         }),
       ),
@@ -40,7 +38,7 @@ export function NotificationsButton() {
 
   const openOrder = (orderId: string) => {
     setOpen(false)
-    void navigate({ to: '/s/$storeId/orders/$orderId', params: { storeId, orderId } })
+    void navigate({ to: '/orders/$orderId', params: { orderId } })
   }
 
   // Announce what arrived since the last look. Ids grow with time; the first
@@ -60,8 +58,8 @@ export function NotificationsButton() {
         [newest.title, newest.body].filter(Boolean).join(' · '),
         orderId ? { label: 'View', run: () => openOrder(orderId) } : undefined,
       )
-      void queryClient.invalidateQueries({ queryKey: ['store', storeId, 'orders'] })
-      void queryClient.invalidateQueries({ queryKey: ['store', storeId, 'stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['shop', 'orders'] })
+      void queryClient.invalidateQueries({ queryKey: ['shop', 'stats'] })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new newest id matters
   }, [loaded, newest?.id])

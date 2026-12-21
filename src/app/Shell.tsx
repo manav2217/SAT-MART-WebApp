@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, Outlet, useNavigate, useParams } from '@tanstack/react-router'
+import { Link, Navigate, Outlet } from '@tanstack/react-router'
 import {
   Bike,
   CircleUserRound,
@@ -20,67 +20,52 @@ import { api, unwrap } from '../api/client'
 import { useAuth } from '../auth/context'
 import { ROLE_LABEL, type Ability } from '../lib/roles'
 import { NotificationsButton } from '../screens/NotificationsButton'
-import { Button, Dialog, DialogActions, Empty, ErrorNote, Spinner, TextField } from '../ui/kit'
+import { Button, Dialog, DialogActions, ErrorNote, Spinner, TextField } from '../ui/kit'
 import { useToast } from '../ui/toast'
-import { LIVE, StoreContext, storeFrom, useMe, useMemberships, useStore } from './store'
+import { LIVE, StaffContext, staffFrom, useMe, useStaff, useStaffRole } from './shop'
 
 const SECTIONS = [
-  { to: '/s/$storeId/overview', label: 'Overview', icon: LayoutDashboard, needs: 'stats' },
-  { to: '/s/$storeId/orders', label: 'Orders', icon: ReceiptText, needs: 'orders' },
-  { to: '/s/$storeId/items', label: 'Items', icon: Package, needs: 'catalogue' },
-  { to: '/s/$storeId/categories', label: 'Categories', icon: Shapes, needs: 'catalogue' },
-  { to: '/s/$storeId/banners', label: 'Banners', icon: Images, needs: 'catalogue' },
-  { to: '/s/$storeId/staff', label: 'Staff', icon: Users, needs: 'members' },
-  { to: '/s/$storeId/sync', label: 'Sync', icon: RefreshCw, needs: 'sync' },
-  { to: '/s/$storeId/settings', label: 'Settings', icon: Settings, needs: 'settings' },
-  { to: '/s/$storeId/deliveries', label: 'Deliveries', icon: Bike, needs: 'deliveries' },
+  { to: '/overview', label: 'Overview', icon: LayoutDashboard, needs: 'stats' },
+  { to: '/orders', label: 'Orders', icon: ReceiptText, needs: 'orders' },
+  { to: '/items', label: 'Items', icon: Package, needs: 'catalogue' },
+  { to: '/categories', label: 'Categories', icon: Shapes, needs: 'catalogue' },
+  { to: '/banners', label: 'Banners', icon: Images, needs: 'catalogue' },
+  { to: '/staff', label: 'Staff', icon: Users, needs: 'members' },
+  { to: '/sync', label: 'Sync', icon: RefreshCw, needs: 'sync' },
+  { to: '/settings', label: 'Settings', icon: Settings, needs: 'settings' },
+  { to: '/deliveries', label: 'Deliveries', icon: Bike, needs: 'deliveries' },
 ] as const satisfies { to: string; label: string; icon: LucideIcon; needs: Ability }[]
 
-/** Finds the store in the address among the person's stores, then draws the frame. */
-export function StoreLayout() {
-  const { storeId } = useParams({ from: '/s/$storeId' })
-  const memberships = useMemberships()
-  if (memberships.isPending) return <Spinner />
-  if (memberships.isError) {
+/** Checks the person is staff, then draws the frame. Anyone else goes to "/" to join. */
+export function StaffLayout() {
+  const role = useStaffRole()
+  if (role.isPending) return <Spinner />
+  if (role.isError) {
     return (
       <div className="mx-auto max-w-md p-6">
-        <ErrorNote error={memberships.error} onRetry={() => void memberships.refetch()} />
+        <ErrorNote error={role.error} onRetry={() => void role.refetch()} />
       </div>
     )
   }
-  const membership = memberships.data.find((row) => row.store_id === storeId)
-  if (!membership) {
-    return (
-      <Empty title="Store not found">
-        You do not work at this store. <Link to="/">Go to your store</Link>.
-      </Empty>
-    )
-  }
+  if (!role.data) return <Navigate to="/" replace />
   return (
-    <StoreContext value={storeFrom(membership)}>
+    <StaffContext value={staffFrom(role.data)}>
       <Frame />
-    </StoreContext>
+    </StaffContext>
   )
 }
 
 function Frame() {
-  const store = useStore()
+  const staff = useStaff()
   const [menuOpen, setMenuOpen] = useState(false)
-  const sections = SECTIONS.filter((section) => store.can(section.needs))
+  const sections = SECTIONS.filter((section) => staff.can(section.needs))
   // People who run the shop get their own pages; the delivery page is for delivery staff.
-  const shown = store.can('orders')
-    ? sections.filter((s) => s.to !== '/s/$storeId/deliveries')
-    : sections
+  const shown = staff.can('orders') ? sections.filter((s) => s.to !== '/deliveries') : sections
 
   const stats = useQuery({
-    queryKey: ['store', store.storeId, 'stats'],
-    queryFn: () =>
-      unwrap(
-        api.GET('/v1/admin/stores/{store_id}/stats', {
-          params: { path: { store_id: store.storeId } },
-        }),
-      ),
-    enabled: store.can('stats'),
+    queryKey: ['shop', 'stats'],
+    queryFn: () => unwrap(api.GET('/v1/admin/stats')),
+    enabled: staff.can('stats'),
     refetchInterval: LIVE,
   })
   const newOrders = stats.data?.new_orders ?? 0
@@ -91,14 +76,13 @@ function Frame() {
         <Link
           key={section.to}
           to={section.to}
-          params={{ storeId: store.storeId }}
           onClick={() => setMenuOpen(false)}
           className="flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-ink hover:bg-pearl"
           activeProps={{ className: 'bg-mint font-bold text-evergreen hover:bg-mint' }}
         >
           <section.icon className="size-5" aria-hidden />
           <span className="flex-1">{section.label}</span>
-          {section.to === '/s/$storeId/orders' && newOrders > 0 && (
+          {section.to === '/orders' && newOrders > 0 && (
             <span
               aria-label={`${newOrders} new`}
               className="rounded-full bg-turmeric px-2 text-xs font-bold text-ink"
@@ -114,7 +98,7 @@ function Frame() {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className="hidden border-r border-line bg-white lg:block">
-        <Brand name={store.name} />
+        <Brand name={staff.shopName} />
         {nav}
       </aside>
       {menuOpen && (
@@ -126,7 +110,7 @@ function Frame() {
             onClick={() => setMenuOpen(false)}
           />
           <aside className="relative h-full w-64 bg-white shadow-xl">
-            <Brand name={store.name} />
+            <Brand name={staff.shopName} />
             {nav}
           </aside>
         </div>
@@ -143,9 +127,9 @@ function Frame() {
               {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
           )}
-          <StoreSwitcher />
+          <span className="font-semibold text-evergreen lg:hidden">{staff.shopName}</span>
           <div className="flex-1" />
-          {store.can('orders') && <NotificationsButton />}
+          {staff.can('orders') && <NotificationsButton />}
           <Account />
         </header>
         <main className="mx-auto max-w-6xl p-4 sm:p-6">
@@ -165,41 +149,9 @@ function Brand({ name }: { name: string }) {
   )
 }
 
-/** For someone who works at more than one store. */
-function StoreSwitcher() {
-  const store = useStore()
-  const memberships = useMemberships()
-  const navigate = useNavigate()
-  const stores = memberships.data ?? []
-  if (stores.length < 2) {
-    return <span className="font-semibold text-evergreen lg:hidden">{store.name}</span>
-  }
-  return (
-    <select
-      aria-label="Store"
-      value={store.storeId}
-      className="h-9 rounded-full border border-line bg-white px-3 text-sm font-semibold"
-      onChange={(event) => {
-        const next = stores.find((row) => row.store_id === event.target.value)
-        if (!next) return
-        void navigate({
-          to: next.role === 'delivery' ? '/s/$storeId/deliveries' : '/s/$storeId/overview',
-          params: { storeId: next.store_id },
-        })
-      }}
-    >
-      {stores.map((row) => (
-        <option key={row.store_id} value={row.store_id}>
-          {row.store_name}
-        </option>
-      ))}
-    </select>
-  )
-}
-
 function Account() {
   const { auth } = useAuth()
-  const store = useStore()
+  const staff = useStaff()
   const me = useMe()
   const [open, setOpen] = useState(false)
   const [dialog, setDialog] = useState<'name' | 'password' | null>(null)
@@ -227,7 +179,7 @@ function Account() {
           <div className="absolute right-0 z-30 mt-2 w-64 rounded-xl border border-line bg-white p-1 text-sm shadow-xl">
             <p className="px-3 py-2 text-muted">
               <span className="block truncate font-semibold text-ink">{who || 'Signed in'}</span>
-              {ROLE_LABEL[store.role]} · {store.name}
+              {ROLE_LABEL[staff.role]} · {staff.shopName}
             </p>
             {(
               [

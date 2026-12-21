@@ -4,7 +4,7 @@ export type Role = components['schemas']['Role']
 
 /**
  * What each role may do. The API decides for real
- * (backend: app/modules/tenancy/permissions.py); this copy only hides what
+ * (backend: app/modules/shop/permissions.py); this copy only hides what
  * would be refused anyway.
  */
 const SHOP_FLOOR = ['orders', 'catalogue', 'stats', 'sync', 'deliveries'] as const

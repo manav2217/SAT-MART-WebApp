@@ -2,6 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SAT MART API",
+    "description": "\nOwns all SAT MART data and rules. Used by the customer app, the staff\ndashboard and the shop-PC sync agent.\n\n## Sign-in\n\n| Caller | Sends |\n|---|---|\n| Customer, staff | `Authorization: Bearer <Supabase access token>` |\n| Sync agent | `Authorization: Bearer <agent key>` |\n| Scheduler | Google ID token, or `TASKS_TOKEN` outside production |\n\nThe API serves one shop. Customer paths that browse it are `/v1/shop/...` and\nneed no login. Staff paths are `/v1/admin/...` and need a staff role (403\notherwise). Role permissions are in `app/modules/shop/permissions.py`.\n\n## Conventions\n\n- **Money** is whole paise (`2700` = \u20b927.00). Stock and GST rate are decimal strings.\n- **Paging:** pass `next_cursor` back as `cursor`. `null` means the last page.\n- **Images:** upload first (`POST .../images`), then save the returned `path`\n  as `image_path`. Responses carry a ready `image_url`.\n- **Placing an order** needs an `Idempotency-Key` header. Same key again returns\n  the same order (200 instead of 201).\n- **Synced items:** fields owned by the billing software cannot be changed here\n  (`409 item.managed_by_sync`).\n- **Caching:** public catalogue responses have `Cache-Control: public, max-age=30`.\n- **Body size:** 1 MB, image uploads 5 MB, sync batches 4 MB (`413 request.too_large`).\n\n## Errors\n\nEvery error is `application/problem+json` (RFC 9457):\n\n```json\n{\"status\": 409, \"code\": \"order.out_of_stock\", \"title\": \"Tata Salt is out of stock\",\n \"item_id\": \"...\", \"request_id\": \"...\"}\n```\n\nClients decide by `code`, never by `title`. `title` can be shown to the user.\n`request_id` matches the API log line.\n\n| Code | Status | Extra fields |\n|---|---|---|\n| `auth.invalid_token` | 401 | |\n| `auth.forbidden` | 403 | |\n| `<thing>.not_found` | 404 | |\n| `request.invalid` | 422 | `errors` |\n| `request.too_large` | 413 | |\n| `request.invalid_cursor` | 422 | |\n| `server.error` | 500 | |\n| `shop.closed` | 409 | |\n| `order.delivery_unavailable`, `order.pickup_unavailable` | 409 | |\n| `order.cod_unavailable`, `order.online_unavailable` | 409 | |\n| `order.address_required` | 422 | |\n| `order.pincode_not_served` | 409 | `pincode` |\n| `order.item_unavailable`, `order.out_of_stock` | 409 | `item_id` |\n| `order.insufficient_stock` | 409 | `item_id`, `available` |\n| `order.qty_limit` | 409 | `item_id`, `max_qty` |\n| `order.below_minimum` | 409 | `min_order_paise` |\n| `order.price_changed` | 409 | `total_paise` |\n| `order.too_many` | 429 | |\n| `order.too_many_open` | 409 | `max_open` |\n| `order.idempotency_key_reused` | 409 | |\n| `request.invalid_idempotency_key` | 422 | |\n| `order.already_in_progress`, `order.invalid_transition` | 409 | |\n| `order.awaiting_payment`, `order.already_paid`, `order.not_cash` | 409 | |\n| `order.not_out_yet`, `order.no_payment_due`, `order.no_refund_due` | 409 | |\n| `payment.not_configured` | 503 | |\n| `payment.provider_unavailable` | 502 | |\n| `payment.not_online`, `payment.already_paid` | 409 | |\n| `payment.order_closed`, `payment.window_closed` | 409 | |\n| `payment.verification_failed`, `payment.mismatch` | 422 | |\n| `invitation.wrong_code` | 422 | |\n| `invitation.too_many`, `address.too_many`, `agent_key.too_many` | 409 | |\n| `member.exists`, `member.last_owner`, `member.cannot_change_self` | 409 | |\n| `item.managed_by_sync` | 409 | |\n| `category.unknown` | 422 | |\n| `image.too_large`, `image.unsupported_type`, `image.invalid_path` | 413, 415, 422 | |\n| `image.storage_unavailable` | 502 | |\n| `auth.invalid_agent_key` | 401 | |\n| `sync_run.not_running` | 409 | |\n| `sync.mass_repricing` | 409 | `repriced`, `known` |\n",
     "version": "dev"
   },
   "paths": {
@@ -120,25 +121,29 @@
         ]
       }
     },
-    "/v1/me/memberships": {
+    "/v1/me/staff": {
       "get": {
         "tags": [
-          "tenancy"
+          "shop"
         ],
-        "summary": "List My Memberships",
-        "description": "The stores the signed-in user works at, with their role in each.",
-        "operationId": "list_my_memberships_v1_me_memberships_get",
+        "summary": "Read My Staff Role",
+        "description": "The signed-in user's staff role at the shop, or null for a customer.",
+        "operationId": "read_my_staff_role_v1_me_staff_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/MyMembership"
-                  },
-                  "type": "array",
-                  "title": "Response List My Memberships V1 Me Memberships Get"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MyStaffRole"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read My Staff Role V1 Me Staff Get"
                 }
               }
             }
@@ -151,125 +156,43 @@
         ]
       }
     },
-    "/v1/admin/stores/{store_id}": {
+    "/v1/admin/members": {
       "get": {
         "tags": [
-          "tenancy"
+          "shop"
         ],
-        "summary": "Read Store",
-        "operationId": "read_store_v1_admin_stores__store_id__get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "summary": "List Members",
+        "operationId": "list_members_v1_admin_members_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StoreOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/admin/stores/{store_id}/members": {
-      "get": {
-        "tags": [
-          "tenancy"
-        ],
-        "summary": "List Store Members",
-        "operationId": "list_store_members_v1_admin_stores__store_id__members_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/Member"
                   },
-                  "title": "Response List Store Members V1 Admin Stores  Store Id  Members Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "type": "array",
+                  "title": "Response List Members V1 Admin Members Get"
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
-    "/v1/stores/{store_id}": {
+    "/v1/shop": {
       "get": {
         "tags": [
-          "tenancy"
+          "shop"
         ],
         "summary": "Read Storefront",
-        "operationId": "read_storefront_v1_stores__store_id__get",
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "operationId": "read_storefront_v1_shop_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -280,99 +203,50 @@
                 }
               }
             }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
         }
       }
     },
-    "/v1/admin/stores/{store_id}/settings": {
+    "/v1/admin/settings": {
       "get": {
         "tags": [
-          "tenancy"
+          "shop"
         ],
-        "summary": "Read Store Settings",
-        "operationId": "read_store_settings_v1_admin_stores__store_id__settings_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "summary": "Read Shop Settings",
+        "operationId": "read_shop_settings_v1_admin_settings_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StoreRulesOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ShopSettingsOut"
                 }
               }
             }
           }
-        }
-      },
-      "patch": {
-        "tags": [
-          "tenancy"
-        ],
-        "summary": "Update Store Settings",
-        "operationId": "update_store_settings_v1_admin_stores__store_id__settings_patch",
+        },
         "security": [
           {
             "HTTPBearer": []
           }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "shop"
         ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "summary": "Update Shop Settings",
+        "operationId": "update_shop_settings_v1_admin_settings_patch",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StoreRulesPatch"
+                "$ref": "#/components/schemas/ShopSettingsPatch"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -380,7 +254,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StoreRulesOut"
+                  "$ref": "#/components/schemas/ShopSettingsOut"
                 }
               }
             }
@@ -395,49 +269,32 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
-    "/v1/stores/{store_id}/categories": {
+    "/v1/shop/categories": {
       "get": {
         "tags": [
           "catalogue"
         ],
         "summary": "List Categories",
-        "operationId": "list_categories_v1_stores__store_id__categories_get",
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "operationId": "list_categories_v1_shop_categories_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/CategoryOut"
                   },
-                  "title": "Response List Categories V1 Stores  Store Id  Categories Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "type": "array",
+                  "title": "Response List Categories V1 Shop Categories Get"
                 }
               }
             }
@@ -445,25 +302,15 @@
         }
       }
     },
-    "/v1/stores/{store_id}/items": {
+    "/v1/shop/items": {
       "get": {
         "tags": [
           "catalogue"
         ],
         "summary": "List Items",
         "description": "Items on sale. `q` matches part of the name, or a whole barcode.\n\n`ids` asks for particular items (a saved cart, a past order); ones no longer\non sale are simply left out. Keep `sort` the same from page to page.",
-        "operationId": "list_items_v1_stores__store_id__items_get",
+        "operationId": "list_items_v1_shop_items_get",
         "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          },
           {
             "name": "category_id",
             "in": "query",
@@ -598,25 +445,15 @@
         }
       }
     },
-    "/v1/stores/{store_id}/items/count": {
+    "/v1/shop/items/count": {
       "get": {
         "tags": [
           "catalogue"
         ],
         "summary": "Count Items",
         "description": "How many items on sale match, for \"128 items\" above a list.",
-        "operationId": "count_items_v1_stores__store_id__items_count_get",
+        "operationId": "count_items_v1_shop_items_count_get",
         "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          },
           {
             "name": "category_id",
             "in": "query",
@@ -693,13 +530,13 @@
         }
       }
     },
-    "/v1/stores/{store_id}/items/{item_id}": {
+    "/v1/shop/items/{item_id}": {
       "get": {
         "tags": [
           "catalogue"
         ],
         "summary": "Read Item",
-        "operationId": "read_item_v1_stores__store_id__items__item_id__get",
+        "operationId": "read_item_v1_shop_items__item_id__get",
         "parameters": [
           {
             "name": "item_id",
@@ -709,16 +546,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Item Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -746,46 +573,24 @@
         }
       }
     },
-    "/v1/stores/{store_id}/banners": {
+    "/v1/shop/banners": {
       "get": {
         "tags": [
           "catalogue"
         ],
         "summary": "List Banners",
-        "operationId": "list_banners_v1_stores__store_id__banners_get",
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "operationId": "list_banners_v1_shop_banners_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/BannerOut"
                   },
-                  "title": "Response List Banners V1 Stores  Store Id  Banners Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "type": "array",
+                  "title": "Response List Banners V1 Shop Banners Get"
                 }
               }
             }
@@ -793,89 +598,50 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/categories": {
+    "/v1/admin/categories": {
       "get": {
         "tags": [
           "catalogue"
         ],
         "summary": "Admin List Categories",
-        "operationId": "admin_list_categories_v1_admin_stores__store_id__categories_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "operationId": "admin_list_categories_v1_admin_categories_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/AdminCategory"
                   },
-                  "title": "Response Admin List Categories V1 Admin Stores  Store Id  Categories Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "type": "array",
+                  "title": "Response Admin List Categories V1 Admin Categories Get"
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
           "catalogue"
         ],
         "summary": "Admin Create Category",
-        "operationId": "admin_create_category_v1_admin_stores__store_id__categories_post",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "operationId": "admin_create_category_v1_admin_categories_post",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CategoryCreate"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "201": {
@@ -898,16 +664,21 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
-    "/v1/admin/stores/{store_id}/categories/{category_id}": {
+    "/v1/admin/categories/{category_id}": {
       "patch": {
         "tags": [
           "catalogue"
         ],
         "summary": "Admin Update Category",
-        "operationId": "admin_update_category_v1_admin_stores__store_id__categories__category_id__patch",
+        "operationId": "admin_update_category_v1_admin_categories__category_id__patch",
         "security": [
           {
             "HTTPBearer": []
@@ -922,16 +693,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Category Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -974,7 +735,7 @@
         ],
         "summary": "Admin Delete Category",
         "description": "Deletes the category. Its items stay, without a category.",
-        "operationId": "admin_delete_category_v1_admin_stores__store_id__categories__category_id__delete",
+        "operationId": "admin_delete_category_v1_admin_categories__category_id__delete",
         "security": [
           {
             "HTTPBearer": []
@@ -989,16 +750,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Category Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -1019,29 +770,19 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/items": {
+    "/v1/admin/items": {
       "get": {
         "tags": [
           "catalogue"
         ],
         "summary": "Admin List Items",
-        "operationId": "admin_list_items_v1_admin_stores__store_id__items_get",
+        "operationId": "admin_list_items_v1_admin_items_get",
         "security": [
           {
             "HTTPBearer": []
           }
         ],
         "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          },
           {
             "name": "category_id",
             "in": "query",
@@ -1199,22 +940,10 @@
         ],
         "summary": "Admin Create Item",
         "description": "Adds an item by hand. Items from the billing software arrive through the sync agent.",
-        "operationId": "admin_create_item_v1_admin_stores__store_id__items_post",
+        "operationId": "admin_create_item_v1_admin_items_post",
         "security": [
           {
             "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
           }
         ],
         "requestBody": {
@@ -1251,13 +980,13 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/items/{item_id}": {
+    "/v1/admin/items/{item_id}": {
       "get": {
         "tags": [
           "catalogue"
         ],
         "summary": "Admin Read Item",
-        "operationId": "admin_read_item_v1_admin_stores__store_id__items__item_id__get",
+        "operationId": "admin_read_item_v1_admin_items__item_id__get",
         "security": [
           {
             "HTTPBearer": []
@@ -1272,16 +1001,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Item Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -1313,7 +1032,7 @@
           "catalogue"
         ],
         "summary": "Admin Update Item",
-        "operationId": "admin_update_item_v1_admin_stores__store_id__items__item_id__patch",
+        "operationId": "admin_update_item_v1_admin_items__item_id__patch",
         "security": [
           {
             "HTTPBearer": []
@@ -1328,16 +1047,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Item Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -1375,89 +1084,50 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/banners": {
+    "/v1/admin/banners": {
       "get": {
         "tags": [
           "catalogue"
         ],
         "summary": "Admin List Banners",
-        "operationId": "admin_list_banners_v1_admin_stores__store_id__banners_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "operationId": "admin_list_banners_v1_admin_banners_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/AdminBanner"
                   },
-                  "title": "Response Admin List Banners V1 Admin Stores  Store Id  Banners Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "type": "array",
+                  "title": "Response Admin List Banners V1 Admin Banners Get"
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
           "catalogue"
         ],
         "summary": "Admin Create Banner",
-        "operationId": "admin_create_banner_v1_admin_stores__store_id__banners_post",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "operationId": "admin_create_banner_v1_admin_banners_post",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BannerCreate"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "201": {
@@ -1480,16 +1150,21 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
-    "/v1/admin/stores/{store_id}/banners/{banner_id}": {
+    "/v1/admin/banners/{banner_id}": {
       "patch": {
         "tags": [
           "catalogue"
         ],
         "summary": "Admin Update Banner",
-        "operationId": "admin_update_banner_v1_admin_stores__store_id__banners__banner_id__patch",
+        "operationId": "admin_update_banner_v1_admin_banners__banner_id__patch",
         "security": [
           {
             "HTTPBearer": []
@@ -1504,16 +1179,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Banner Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -1555,7 +1220,7 @@
           "catalogue"
         ],
         "summary": "Admin Delete Banner",
-        "operationId": "admin_delete_banner_v1_admin_stores__store_id__banners__banner_id__delete",
+        "operationId": "admin_delete_banner_v1_admin_banners__banner_id__delete",
         "security": [
           {
             "HTTPBearer": []
@@ -1570,16 +1235,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Banner Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -1600,55 +1255,15 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/images": {
+    "/v1/admin/images": {
       "post": {
         "tags": [
           "media"
         ],
         "summary": "Upload Image",
         "description": "Upload one image. The request body is the file itself (JPEG, PNG or WebP, up to 5 MB).",
-        "operationId": "upload_image_v1_admin_stores__store_id__images_post",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UploadedImage"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
+        "operationId": "upload_image_v1_admin_images_post",
         "requestBody": {
-          "required": true,
           "content": {
             "image/jpeg": {
               "schema": {
@@ -1668,8 +1283,26 @@
                 "format": "binary"
               }
             }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedImage"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/v1/agent/whoami": {
@@ -1678,7 +1311,7 @@
           "sync"
         ],
         "summary": "Agent Whoami",
-        "description": "Which store this key belongs to. The agent calls it to check its setup.",
+        "description": "Which shop this key uploads to. The agent calls it to check its setup.",
         "operationId": "agent_whoami_v1_agent_whoami_get",
         "responses": {
           "200": {
@@ -1900,30 +1533,20 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/sync-runs": {
+    "/v1/admin/sync-runs": {
       "get": {
         "tags": [
           "sync"
         ],
         "summary": "List Sync Runs",
         "description": "Latest runs first.",
-        "operationId": "list_sync_runs_v1_admin_stores__store_id__sync_runs_get",
+        "operationId": "list_sync_runs_v1_admin_sync_runs_get",
         "security": [
           {
             "HTTPBearer": []
           }
         ],
         "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          },
           {
             "name": "limit",
             "in": "query",
@@ -1947,7 +1570,7 @@
                   "items": {
                     "$ref": "#/components/schemas/SyncRunOut"
                   },
-                  "title": "Response List Sync Runs V1 Admin Stores  Store Id  Sync Runs Get"
+                  "title": "Response List Sync Runs V1 Admin Sync Runs Get"
                 }
               }
             }
@@ -1965,90 +1588,51 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/agent-keys": {
+    "/v1/admin/agent-keys": {
       "get": {
         "tags": [
           "sync"
         ],
         "summary": "List Agent Keys",
-        "operationId": "list_agent_keys_v1_admin_stores__store_id__agent_keys_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "operationId": "list_agent_keys_v1_admin_agent_keys_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/AgentKeyOut"
                   },
-                  "title": "Response List Agent Keys V1 Admin Stores  Store Id  Agent Keys Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "type": "array",
+                  "title": "Response List Agent Keys V1 Admin Agent Keys Get"
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
           "sync"
         ],
         "summary": "Create Agent Key",
-        "description": "Creates a key for the store's sync agent. The key is shown only in this response.",
-        "operationId": "create_agent_key_v1_admin_stores__store_id__agent_keys_post",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "description": "Creates a key for the shop's sync agent. The key is shown only in this response.",
+        "operationId": "create_agent_key_v1_admin_agent_keys_post",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AgentKeyCreate"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "201": {
@@ -2071,17 +1655,22 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
-    "/v1/admin/stores/{store_id}/agent-keys/{key_id}": {
+    "/v1/admin/agent-keys/{key_id}": {
       "delete": {
         "tags": [
           "sync"
         ],
         "summary": "Revoke Agent Key",
         "description": "Stops the key from working. This cannot be undone; create a new key instead.",
-        "operationId": "revoke_agent_key_v1_admin_stores__store_id__agent_keys__key_id__delete",
+        "operationId": "revoke_agent_key_v1_admin_agent_keys__key_id__delete",
         "security": [
           {
             "HTTPBearer": []
@@ -2096,16 +1685,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Key Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -2299,30 +1878,20 @@
         }
       }
     },
-    "/v1/stores/{store_id}/orders": {
+    "/v1/orders": {
       "post": {
         "tags": [
           "orders"
         ],
         "summary": "Place Order",
-        "description": "Places an order at the store's current prices.\n\nSend the same `Idempotency-Key` again after a timeout or a lost connection:\nthe answer is the order that was already made, never a second one. For an\nonline order, call `POST /orders/{id}/payment` next.",
-        "operationId": "place_order_v1_stores__store_id__orders_post",
+        "description": "Places an order at the shop's current prices.\n\nSend the same `Idempotency-Key` again after a timeout or a lost connection:\nthe answer is the order that was already made, never a second one. For an\nonline order, call `POST /orders/{id}/payment` next.",
+        "operationId": "place_order_v1_orders_post",
         "security": [
           {
             "HTTPBearer": []
           }
         ],
         "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          },
           {
             "name": "idempotency-key",
             "in": "header",
@@ -2377,9 +1946,7 @@
             }
           }
         }
-      }
-    },
-    "/v1/orders": {
+      },
       "get": {
         "tags": [
           "orders"
@@ -2393,23 +1960,6 @@
           }
         ],
         "parameters": [
-          {
-            "name": "store_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Store Id"
-            }
-          },
           {
             "name": "limit",
             "in": "query",
@@ -2518,7 +2068,7 @@
           "orders"
         ],
         "summary": "Cancel My Order",
-        "description": "Cancels an order the store has not started on. Its stock is freed.",
+        "description": "Cancels an order the shop has not started on. Its stock is freed.",
         "operationId": "cancel_my_order_v1_orders__order_id__cancel_post",
         "security": [
           {
@@ -2669,30 +2219,20 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/orders": {
+    "/v1/admin/orders": {
       "get": {
         "tags": [
           "orders (staff)"
         ],
         "summary": "List Orders",
-        "description": "The store's orders, newest first.\n\nOrders still waiting for an online payment are left out unless\n`status=pending_payment` is asked for: they are not the store's to act on yet.",
-        "operationId": "list_orders_v1_admin_stores__store_id__orders_get",
+        "description": "The shop's orders, newest first.\n\nOrders still waiting for an online payment are left out unless\n`status=pending_payment` is asked for: they are not the shop's to act on yet.",
+        "operationId": "list_orders_v1_admin_orders_get",
         "security": [
           {
             "HTTPBearer": []
           }
         ],
         "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          },
           {
             "name": "status",
             "in": "query",
@@ -2817,14 +2357,14 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/orders/{order_id}": {
+    "/v1/admin/orders/{order_id}": {
       "get": {
         "tags": [
           "orders (staff)"
         ],
         "summary": "Read Order",
         "description": "One order with its lines and its history.",
-        "operationId": "read_order_v1_admin_stores__store_id__orders__order_id__get",
+        "operationId": "read_order_v1_admin_orders__order_id__get",
         "security": [
           {
             "HTTPBearer": []
@@ -2839,16 +2379,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Order Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -2876,14 +2406,14 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/orders/{order_id}/status": {
+    "/v1/admin/orders/{order_id}/status": {
       "post": {
         "tags": [
           "orders (staff)"
         ],
         "summary": "Change Order Status",
         "description": "Moves the order one step on, or cancels it.\n\nplaced \u2192 confirmed \u2192 packed \u2192 out_for_delivery or ready_for_pickup \u2192 completed.\nCancelling frees the order's stock; if it was paid, a refund becomes due.",
-        "operationId": "change_order_status_v1_admin_stores__store_id__orders__order_id__status_post",
+        "operationId": "change_order_status_v1_admin_orders__order_id__status_post",
         "security": [
           {
             "HTTPBearer": []
@@ -2898,16 +2428,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Order Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -2945,14 +2465,14 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/orders/{order_id}/payment-received": {
+    "/v1/admin/orders/{order_id}/payment-received": {
       "post": {
         "tags": [
           "orders (staff)"
         ],
         "summary": "Record Cash Received",
         "description": "Records that a cash order was paid.",
-        "operationId": "record_cash_received_v1_admin_stores__store_id__orders__order_id__payment_received_post",
+        "operationId": "record_cash_received_v1_admin_orders__order_id__payment_received_post",
         "security": [
           {
             "HTTPBearer": []
@@ -2967,16 +2487,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Order Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -3004,14 +2514,14 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/orders/{order_id}/refunded": {
+    "/v1/admin/orders/{order_id}/refunded": {
       "post": {
         "tags": [
           "orders (staff)"
         ],
         "summary": "Record Refund Made",
         "description": "Records that the customer got their money back.\n\nThe refund itself is made in the payment provider's dashboard (or in cash).",
-        "operationId": "record_refund_made_v1_admin_stores__store_id__orders__order_id__refunded_post",
+        "operationId": "record_refund_made_v1_admin_orders__order_id__refunded_post",
         "security": [
           {
             "HTTPBearer": []
@@ -3026,16 +2536,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Order Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -3063,67 +2563,45 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/deliveries": {
+    "/v1/admin/deliveries": {
       "get": {
         "tags": [
           "orders (staff)"
         ],
         "summary": "List Deliveries",
         "description": "Home-delivery orders that are packed, on their way, or delivered in the last day.",
-        "operationId": "list_deliveries_v1_admin_stores__store_id__deliveries_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "operationId": "list_deliveries_v1_admin_deliveries_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/OrderOut"
                   },
-                  "title": "Response List Deliveries V1 Admin Stores  Store Id  Deliveries Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "type": "array",
+                  "title": "Response List Deliveries V1 Admin Deliveries Get"
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
-    "/v1/admin/stores/{store_id}/deliveries/{order_id}": {
+    "/v1/admin/deliveries/{order_id}": {
       "post": {
         "tags": [
           "orders (staff)"
         ],
         "summary": "Act On Delivery",
         "description": "`out_for_delivery`, `delivered`, or `cash_received`. Safe to send twice.",
-        "operationId": "act_on_delivery_v1_admin_stores__store_id__deliveries__order_id__post",
+        "operationId": "act_on_delivery_v1_admin_deliveries__order_id__post",
         "security": [
           {
             "HTTPBearer": []
@@ -3138,16 +2616,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Order Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -3185,13 +2653,13 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/members/{user_id}": {
+    "/v1/admin/members/{user_id}": {
       "patch": {
         "tags": [
-          "tenancy"
+          "shop"
         ],
         "summary": "Change Member Role",
-        "operationId": "change_member_role_v1_admin_stores__store_id__members__user_id__patch",
+        "operationId": "change_member_role_v1_admin_members__user_id__patch",
         "security": [
           {
             "HTTPBearer": []
@@ -3206,16 +2674,6 @@
               "type": "string",
               "format": "uuid",
               "title": "User Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -3254,11 +2712,11 @@
       },
       "delete": {
         "tags": [
-          "tenancy"
+          "shop"
         ],
-        "summary": "Remove Store Member",
-        "description": "Takes away the person's access to this store. Their login is not touched.",
-        "operationId": "remove_store_member_v1_admin_stores__store_id__members__user_id__delete",
+        "summary": "Remove Staff Member",
+        "description": "Takes away the person's staff access. Their login is not touched.",
+        "operationId": "remove_staff_member_v1_admin_members__user_id__delete",
         "security": [
           {
             "HTTPBearer": []
@@ -3273,16 +2731,6 @@
               "type": "string",
               "format": "uuid",
               "title": "User Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -3303,40 +2751,52 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/invitations": {
-      "post": {
+    "/v1/admin/invitations": {
+      "get": {
         "tags": [
-          "tenancy"
+          "shop"
         ],
-        "summary": "Invite",
-        "description": "Offers a role to an email address. No email is sent: send the person the\n`accept_url` (or the `code`). They sign in to the dashboard with that address\nand accept with the code, which is not shown again.\n\nInviting the same address again replaces the earlier invitation.",
-        "operationId": "invite_v1_admin_stores__store_id__invitations_post",
+        "summary": "List Invitations",
+        "description": "Invitations that are still waiting to be accepted.",
+        "operationId": "list_invitations_v1_admin_invitations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InvitationOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Invitations V1 Admin Invitations Get"
+                }
+              }
+            }
+          }
+        },
         "security": [
           {
             "HTTPBearer": []
           }
+        ]
+      },
+      "post": {
+        "tags": [
+          "shop"
         ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "summary": "Invite",
+        "description": "Offers a role to an email address. No email is sent: send the person the\n`accept_url` (or the `code`). They sign in to the dashboard with that address\nand accept with the code, which is not shown again.\n\nInviting the same address again replaces the earlier invitation.",
+        "operationId": "invite_v1_admin_invitations_post",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/InvitationIn"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "201": {
@@ -3359,67 +2819,21 @@
               }
             }
           }
-        }
-      },
-      "get": {
-        "tags": [
-          "tenancy"
-        ],
-        "summary": "List Invitations",
-        "description": "Invitations that are still waiting to be accepted.",
-        "operationId": "list_invitations_v1_admin_stores__store_id__invitations_get",
+        },
         "security": [
           {
             "HTTPBearer": []
           }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/InvitationOut"
-                  },
-                  "title": "Response List Invitations V1 Admin Stores  Store Id  Invitations Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
+        ]
       }
     },
-    "/v1/admin/stores/{store_id}/invitations/{invitation_id}": {
+    "/v1/admin/invitations/{invitation_id}": {
       "delete": {
         "tags": [
-          "tenancy"
+          "shop"
         ],
         "summary": "Cancel Invitation",
-        "operationId": "cancel_invitation_v1_admin_stores__store_id__invitations__invitation_id__delete",
+        "operationId": "cancel_invitation_v1_admin_invitations__invitation_id__delete",
         "security": [
           {
             "HTTPBearer": []
@@ -3434,16 +2848,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Invitation Id"
-            }
-          },
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
             }
           }
         ],
@@ -3467,10 +2871,10 @@
     "/v1/me/invitations": {
       "get": {
         "tags": [
-          "tenancy"
+          "shop"
         ],
         "summary": "List My Invitations",
-        "description": "Stores that have invited the signed-in user's email address.",
+        "description": "Invitations waiting for the signed-in user's email address.",
         "operationId": "list_my_invitations_v1_me_invitations_get",
         "responses": {
           "200": {
@@ -3498,10 +2902,10 @@
     "/v1/me/invitations/{invitation_id}/accept": {
       "post": {
         "tags": [
-          "tenancy"
+          "shop"
         ],
         "summary": "Accept Invitation",
-        "description": "Joins the store with the role that was offered, given the invitation's code.",
+        "description": "Joins the shop's staff with the role that was offered, given the invitation's code.",
         "operationId": "accept_invitation_v1_me_invitations__invitation_id__accept_post",
         "security": [
           {
@@ -3554,29 +2958,19 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/stats": {
+    "/v1/admin/stats": {
       "get": {
         "tags": [
           "stats"
         ],
         "summary": "Read Stats",
-        "operationId": "read_stats_v1_admin_stores__store_id__stats_get",
+        "operationId": "read_stats_v1_admin_stats_get",
         "security": [
           {
             "HTTPBearer": []
           }
         ],
         "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          },
           {
             "name": "low_stock_at",
             "in": "query",
@@ -3629,7 +3023,7 @@
           "notifications"
         ],
         "summary": "Register Device",
-        "description": "Turns on push notifications for this device. Call again whenever the token changes.",
+        "description": "Turns on push notifications for this device. Call again whenever the token changes.\n\nA token belongs to whoever registered it last: on a shared phone the person\nsigned in now gets the notifications, even if the last one never signed out.\nTaking a token over needs the token itself, which only the device (and this\nAPI) knows, and would only send the taker's own notifications to that phone.",
         "operationId": "register_device_v1_me_devices_put",
         "requestBody": {
           "content": {
@@ -3703,30 +3097,20 @@
         ]
       }
     },
-    "/v1/admin/stores/{store_id}/notifications": {
+    "/v1/admin/notifications": {
       "get": {
         "tags": [
           "notifications"
         ],
         "summary": "List Staff Notices",
         "description": "New orders, customer cancellations and refunds to make. Newest first.",
-        "operationId": "list_staff_notices_v1_admin_stores__store_id__notifications_get",
+        "operationId": "list_staff_notices_v1_admin_notifications_get",
         "security": [
           {
             "HTTPBearer": []
           }
         ],
         "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          },
           {
             "name": "limit",
             "in": "query",
@@ -3781,40 +3165,23 @@
         }
       }
     },
-    "/v1/admin/stores/{store_id}/notifications/read": {
+    "/v1/admin/notifications/read": {
       "post": {
         "tags": [
           "notifications"
         ],
         "summary": "Mark Staff Notices Read",
-        "description": "Marks notifications as read for the whole store's staff.",
-        "operationId": "mark_staff_notices_read_v1_admin_stores__store_id__notifications_read_post",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          }
-        ],
+        "description": "Marks notifications as read for all staff.",
+        "operationId": "mark_staff_notices_read_v1_admin_notifications_read_post",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/MarkRead"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "204": {
@@ -3830,7 +3197,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/v1/app-errors": {
@@ -3873,30 +3245,20 @@
         ]
       }
     },
-    "/v1/admin/stores/{store_id}/app-errors": {
+    "/v1/admin/app-errors": {
       "get": {
         "tags": [
           "diagnostics"
         ],
         "summary": "List App Errors",
-        "description": "Errors reported from this store's app and dashboard, newest first.",
-        "operationId": "list_app_errors_v1_admin_stores__store_id__app_errors_get",
+        "description": "Errors reported from the customer app and the dashboard, newest first.",
+        "operationId": "list_app_errors_v1_admin_app_errors_get",
         "security": [
           {
             "HTTPBearer": []
           }
         ],
         "parameters": [
-          {
-            "name": "store_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Store Id"
-            }
-          },
           {
             "name": "limit",
             "in": "query",
@@ -3971,18 +3333,12 @@
       },
       "AcceptedInvitation": {
         "properties": {
-          "store_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Store Id"
-          },
           "role": {
             "$ref": "#/components/schemas/Role"
           }
         },
         "type": "object",
         "required": [
-          "store_id",
           "role"
         ],
         "title": "AcceptedInvitation"
@@ -4581,26 +3937,14 @@
       },
       "AgentIdentity": {
         "properties": {
-          "tenant_id": {
+          "shop_name": {
             "type": "string",
-            "format": "uuid",
-            "title": "Tenant Id"
-          },
-          "store_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Store Id"
-          },
-          "store_name": {
-            "type": "string",
-            "title": "Store Name"
+            "title": "Shop Name"
           }
         },
         "type": "object",
         "required": [
-          "tenant_id",
-          "store_id",
-          "store_name"
+          "shop_name"
         ],
         "title": "AgentIdentity"
       },
@@ -4782,18 +4126,6 @@
               }
             ],
             "title": "Location"
-          },
-          "store_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Store Id"
           }
         },
         "type": "object",
@@ -6347,14 +5679,9 @@
             "format": "uuid",
             "title": "Id"
           },
-          "store_id": {
+          "shop_name": {
             "type": "string",
-            "format": "uuid",
-            "title": "Store Id"
-          },
-          "store_name": {
-            "type": "string",
-            "title": "Store Name"
+            "title": "Shop Name"
           },
           "role": {
             "$ref": "#/components/schemas/Role"
@@ -6368,46 +5695,28 @@
         "type": "object",
         "required": [
           "id",
-          "store_id",
-          "store_name",
+          "shop_name",
           "role",
           "expires_at"
         ],
         "title": "MyInvitation"
       },
-      "MyMembership": {
+      "MyStaffRole": {
         "properties": {
-          "tenant_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Tenant Id"
-          },
-          "store_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Store Id"
-          },
-          "store_name": {
-            "type": "string",
-            "title": "Store Name"
-          },
-          "store_slug": {
-            "type": "string",
-            "title": "Store Slug"
-          },
           "role": {
             "$ref": "#/components/schemas/Role"
+          },
+          "shop_name": {
+            "type": "string",
+            "title": "Shop Name"
           }
         },
         "type": "object",
         "required": [
-          "tenant_id",
-          "store_id",
-          "store_name",
-          "store_slug",
-          "role"
+          "role",
+          "shop_name"
         ],
-        "title": "MyMembership"
+        "title": "MyStaffRole"
       },
       "OrderCreate": {
         "properties": {
@@ -6588,11 +5897,6 @@
             "format": "uuid",
             "title": "Id"
           },
-          "store_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Store Id"
-          },
           "order_no": {
             "type": "integer",
             "title": "Order No"
@@ -6694,7 +5998,6 @@
         "type": "object",
         "required": [
           "id",
-          "store_id",
           "order_no",
           "status",
           "fulfillment",
@@ -6734,11 +6037,6 @@
             "format": "uuid",
             "title": "Id"
           },
-          "store_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Store Id"
-          },
           "order_no": {
             "type": "integer",
             "title": "Order No"
@@ -6768,7 +6066,6 @@
         "type": "object",
         "required": [
           "id",
-          "store_id",
           "order_no",
           "status",
           "fulfillment",
@@ -6990,473 +6287,7 @@
         ],
         "title": "RoleChange"
       },
-      "StaffNoticeKind": {
-        "type": "string",
-        "enum": [
-          "new_order",
-          "cancelled",
-          "refund_needed"
-        ],
-        "title": "StaffNoticeKind"
-      },
-      "StaffNoticeOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/StaffNoticeKind"
-          },
-          "order_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Order Id"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "body": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Body"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "read_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Read At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "kind",
-          "order_id",
-          "title",
-          "body",
-          "created_at",
-          "read_at"
-        ],
-        "title": "StaffNoticeOut"
-      },
-      "StaffNoticePage": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/StaffNoticeOut"
-            },
-            "type": "array",
-            "title": "Items"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          },
-          "unread": {
-            "type": "integer",
-            "title": "Unread"
-          }
-        },
-        "type": "object",
-        "required": [
-          "items",
-          "next_cursor",
-          "unread"
-        ],
-        "title": "StaffNoticePage"
-      },
-      "StaffOrderOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "store_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Store Id"
-          },
-          "order_no": {
-            "type": "integer",
-            "title": "Order No"
-          },
-          "status": {
-            "$ref": "#/components/schemas/OrderStatus"
-          },
-          "fulfillment": {
-            "$ref": "#/components/schemas/Fulfillment"
-          },
-          "payment_method": {
-            "$ref": "#/components/schemas/PaymentMethod"
-          },
-          "payment_status": {
-            "$ref": "#/components/schemas/PaymentStatus"
-          },
-          "total_paise": {
-            "type": "integer",
-            "title": "Total Paise"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "subtotal_paise": {
-            "type": "integer",
-            "title": "Subtotal Paise"
-          },
-          "delivery_fee_paise": {
-            "type": "integer",
-            "title": "Delivery Fee Paise"
-          },
-          "address": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Address"
-          },
-          "customer_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Customer Name"
-          },
-          "customer_phone": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Customer Phone"
-          },
-          "notes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notes"
-          },
-          "payment_expires_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Payment Expires At"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/OrderLineOut"
-            },
-            "type": "array",
-            "title": "Items"
-          },
-          "history": {
-            "items": {
-              "$ref": "#/components/schemas/OrderEventOut"
-            },
-            "type": "array",
-            "title": "History"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "store_id",
-          "order_no",
-          "status",
-          "fulfillment",
-          "payment_method",
-          "payment_status",
-          "total_paise",
-          "created_at",
-          "subtotal_paise",
-          "delivery_fee_paise",
-          "address",
-          "customer_name",
-          "customer_phone",
-          "notes",
-          "payment_expires_at",
-          "items",
-          "history"
-        ],
-        "title": "StaffOrderOut"
-      },
-      "StaffOrderSummary": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "store_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Store Id"
-          },
-          "order_no": {
-            "type": "integer",
-            "title": "Order No"
-          },
-          "status": {
-            "$ref": "#/components/schemas/OrderStatus"
-          },
-          "fulfillment": {
-            "$ref": "#/components/schemas/Fulfillment"
-          },
-          "payment_method": {
-            "$ref": "#/components/schemas/PaymentMethod"
-          },
-          "payment_status": {
-            "$ref": "#/components/schemas/PaymentStatus"
-          },
-          "total_paise": {
-            "type": "integer",
-            "title": "Total Paise"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "customer_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Customer Name"
-          },
-          "customer_phone": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Customer Phone"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "store_id",
-          "order_no",
-          "status",
-          "fulfillment",
-          "payment_method",
-          "payment_status",
-          "total_paise",
-          "created_at",
-          "customer_name",
-          "customer_phone"
-        ],
-        "title": "StaffOrderSummary"
-      },
-      "Stats": {
-        "properties": {
-          "today_orders": {
-            "type": "integer",
-            "title": "Today Orders"
-          },
-          "today_revenue_paise": {
-            "type": "integer",
-            "title": "Today Revenue Paise"
-          },
-          "new_orders": {
-            "type": "integer",
-            "title": "New Orders"
-          },
-          "open_orders": {
-            "type": "integer",
-            "title": "Open Orders"
-          },
-          "refunds_pending": {
-            "type": "integer",
-            "title": "Refunds Pending"
-          },
-          "total_items": {
-            "type": "integer",
-            "title": "Total Items"
-          },
-          "low_stock_items": {
-            "type": "integer",
-            "title": "Low Stock Items"
-          },
-          "out_of_stock_items": {
-            "type": "integer",
-            "title": "Out Of Stock Items"
-          },
-          "customers": {
-            "type": "integer",
-            "title": "Customers"
-          },
-          "last_sync_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Sync At"
-          },
-          "last_days": {
-            "items": {
-              "$ref": "#/components/schemas/DayTotal"
-            },
-            "type": "array",
-            "title": "Last Days"
-          },
-          "top_items": {
-            "items": {
-              "$ref": "#/components/schemas/TopItem"
-            },
-            "type": "array",
-            "title": "Top Items"
-          }
-        },
-        "type": "object",
-        "required": [
-          "today_orders",
-          "today_revenue_paise",
-          "new_orders",
-          "open_orders",
-          "refunds_pending",
-          "total_items",
-          "low_stock_items",
-          "out_of_stock_items",
-          "customers",
-          "last_sync_at",
-          "last_days",
-          "top_items"
-        ],
-        "title": "Stats"
-      },
-      "StatusChange": {
-        "properties": {
-          "status": {
-            "$ref": "#/components/schemas/OrderStatus"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 300
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          }
-        },
-        "type": "object",
-        "required": [
-          "status"
-        ],
-        "title": "StatusChange"
-      },
-      "StoreOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "tenant_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Tenant Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "slug": {
-            "type": "string",
-            "title": "Slug"
-          },
-          "timezone": {
-            "type": "string",
-            "title": "Timezone"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "tenant_id",
-          "name",
-          "slug",
-          "timezone"
-        ],
-        "title": "StoreOut"
-      },
-      "StoreRulesOut": {
+      "ShopRulesOut": {
         "properties": {
           "phone": {
             "anyOf": [
@@ -7546,10 +6377,125 @@
           "delivery_pincodes",
           "payment_window_minutes"
         ],
-        "title": "StoreRulesOut"
+        "title": "ShopRulesOut"
       },
-      "StoreRulesPatch": {
+      "ShopSettingsOut": {
         "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "is_open": {
+            "type": "boolean",
+            "title": "Is Open"
+          },
+          "delivery_enabled": {
+            "type": "boolean",
+            "title": "Delivery Enabled"
+          },
+          "pickup_enabled": {
+            "type": "boolean",
+            "title": "Pickup Enabled"
+          },
+          "cod_enabled": {
+            "type": "boolean",
+            "title": "Cod Enabled"
+          },
+          "online_payment_enabled": {
+            "type": "boolean",
+            "title": "Online Payment Enabled"
+          },
+          "delivery_fee_paise": {
+            "type": "integer",
+            "title": "Delivery Fee Paise"
+          },
+          "free_delivery_above_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Free Delivery Above Paise"
+          },
+          "min_order_paise": {
+            "type": "integer",
+            "title": "Min Order Paise"
+          },
+          "delivery_pincodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Delivery Pincodes"
+          },
+          "payment_window_minutes": {
+            "type": "integer",
+            "title": "Payment Window Minutes"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone",
+          "address",
+          "is_open",
+          "delivery_enabled",
+          "pickup_enabled",
+          "cod_enabled",
+          "online_payment_enabled",
+          "delivery_fee_paise",
+          "free_delivery_above_paise",
+          "min_order_paise",
+          "delivery_pincodes",
+          "payment_window_minutes",
+          "name",
+          "timezone"
+        ],
+        "title": "ShopSettingsOut"
+      },
+      "ShopSettingsPatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
           "phone": {
             "anyOf": [
               {
@@ -7699,37 +6645,445 @@
           }
         },
         "type": "object",
-        "title": "StoreRulesPatch",
+        "title": "ShopSettingsPatch",
         "description": "Only the fields that are sent are changed."
       },
-      "Storefront": {
+      "StaffNoticeKind": {
+        "type": "string",
+        "enum": [
+          "new_order",
+          "cancelled",
+          "refund_needed"
+        ],
+        "title": "StaffNoticeKind"
+      },
+      "StaffNoticeOut": {
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
             "title": "Id"
           },
-          "name": {
-            "type": "string",
-            "title": "Name"
+          "kind": {
+            "$ref": "#/components/schemas/StaffNoticeKind"
           },
-          "slug": {
-            "type": "string",
-            "title": "Slug"
+          "order_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Id"
           },
-          "rules": {
-            "$ref": "#/components/schemas/StoreRulesOut"
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
           }
         },
         "type": "object",
         "required": [
           "id",
+          "kind",
+          "order_id",
+          "title",
+          "body",
+          "created_at",
+          "read_at"
+        ],
+        "title": "StaffNoticeOut"
+      },
+      "StaffNoticePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StaffNoticeOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "unread": {
+            "type": "integer",
+            "title": "Unread"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor",
+          "unread"
+        ],
+        "title": "StaffNoticePage"
+      },
+      "StaffOrderOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "order_no": {
+            "type": "integer",
+            "title": "Order No"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "fulfillment": {
+            "$ref": "#/components/schemas/Fulfillment"
+          },
+          "payment_method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "payment_status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "total_paise": {
+            "type": "integer",
+            "title": "Total Paise"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "subtotal_paise": {
+            "type": "integer",
+            "title": "Subtotal Paise"
+          },
+          "delivery_fee_paise": {
+            "type": "integer",
+            "title": "Delivery Fee Paise"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "customer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Name"
+          },
+          "customer_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Phone"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "payment_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Expires At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderLineOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/OrderEventOut"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_no",
+          "status",
+          "fulfillment",
+          "payment_method",
+          "payment_status",
+          "total_paise",
+          "created_at",
+          "subtotal_paise",
+          "delivery_fee_paise",
+          "address",
+          "customer_name",
+          "customer_phone",
+          "notes",
+          "payment_expires_at",
+          "items",
+          "history"
+        ],
+        "title": "StaffOrderOut"
+      },
+      "StaffOrderSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "order_no": {
+            "type": "integer",
+            "title": "Order No"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "fulfillment": {
+            "$ref": "#/components/schemas/Fulfillment"
+          },
+          "payment_method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "payment_status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "total_paise": {
+            "type": "integer",
+            "title": "Total Paise"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "customer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Name"
+          },
+          "customer_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_no",
+          "status",
+          "fulfillment",
+          "payment_method",
+          "payment_status",
+          "total_paise",
+          "created_at",
+          "customer_name",
+          "customer_phone"
+        ],
+        "title": "StaffOrderSummary"
+      },
+      "Stats": {
+        "properties": {
+          "today_orders": {
+            "type": "integer",
+            "title": "Today Orders"
+          },
+          "today_revenue_paise": {
+            "type": "integer",
+            "title": "Today Revenue Paise"
+          },
+          "new_orders": {
+            "type": "integer",
+            "title": "New Orders"
+          },
+          "open_orders": {
+            "type": "integer",
+            "title": "Open Orders"
+          },
+          "refunds_pending": {
+            "type": "integer",
+            "title": "Refunds Pending"
+          },
+          "total_items": {
+            "type": "integer",
+            "title": "Total Items"
+          },
+          "low_stock_items": {
+            "type": "integer",
+            "title": "Low Stock Items"
+          },
+          "out_of_stock_items": {
+            "type": "integer",
+            "title": "Out Of Stock Items"
+          },
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "last_sync_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync At"
+          },
+          "last_days": {
+            "items": {
+              "$ref": "#/components/schemas/DayTotal"
+            },
+            "type": "array",
+            "title": "Last Days"
+          },
+          "top_items": {
+            "items": {
+              "$ref": "#/components/schemas/TopItem"
+            },
+            "type": "array",
+            "title": "Top Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "today_orders",
+          "today_revenue_paise",
+          "new_orders",
+          "open_orders",
+          "refunds_pending",
+          "total_items",
+          "low_stock_items",
+          "out_of_stock_items",
+          "customers",
+          "last_sync_at",
+          "last_days",
+          "top_items"
+        ],
+        "title": "Stats"
+      },
+      "StatusChange": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "StatusChange"
+      },
+      "Storefront": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/ShopRulesOut"
+          }
+        },
+        "type": "object",
+        "required": [
           "name",
-          "slug",
           "rules"
         ],
         "title": "Storefront",
-        "description": "What the customer app needs to show a store and its checkout."
+        "description": "What the customer app needs to show the shop and its checkout."
       },
       "SyncRunOut": {
         "properties": {

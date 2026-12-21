@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MapPin, Phone } from 'lucide-react'
 import { api, unwrap } from '../api/client'
 import type { components } from '../api/schema'
-import { LIVE, useStore } from '../app/store'
+import { LIVE } from '../app/shop'
 import { qty, rupees } from '../lib/format'
 import { addressLines } from '../lib/orders'
 import { Badge, Button, Card, Empty, ErrorNote, PageHeader, Spinner } from '../ui/kit'
@@ -18,25 +18,19 @@ const GROUPS: { title: string; status: Delivery['status']; empty: string }[] = [
 ]
 
 export function Deliveries() {
-  const { storeId } = useStore()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const key = ['store', storeId, 'deliveries']
+  const key = ['shop', 'deliveries']
   const deliveries = useQuery({
     queryKey: key,
-    queryFn: () =>
-      unwrap(
-        api.GET('/v1/admin/stores/{store_id}/deliveries', {
-          params: { path: { store_id: storeId } },
-        }),
-      ),
+    queryFn: () => unwrap(api.GET('/v1/admin/deliveries')),
     refetchInterval: LIVE,
   })
   const act = useMutation({
     mutationFn: (change: { orderId: string; action: Action }) =>
       unwrap(
-        api.POST('/v1/admin/stores/{store_id}/deliveries/{order_id}', {
-          params: { path: { store_id: storeId, order_id: change.orderId } },
+        api.POST('/v1/admin/deliveries/{order_id}', {
+          params: { path: { order_id: change.orderId } },
           body: { action: change.action },
         }),
       ),
