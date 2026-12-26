@@ -22,7 +22,7 @@ test('someone who is not signed in is sent to the sign-in page', async ({ page }
 
   await page.getByLabel('Test token').fill('not-a-token')
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('alert')).toContainText('Paste a token')
+  await expect(page.getByRole('alert')).toContainText('Paste a test token')
 })
 
 test('the owner lands on the overview and sees today in numbers', async ({ page }) => {
