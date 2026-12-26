@@ -44,9 +44,10 @@ describe('development sign-in', () => {
     expect(listener).toHaveBeenCalledTimes(1)
   })
 
-  it('has no accounts to create or passwords to change', async () => {
+  it('sends no codes and has no passwords to change', async () => {
     const auth = localAuth()
-    await expect(auth.signUp('a@b.in', 'x')).rejects.toBeInstanceOf(AuthError)
+    await expect(auth.sendCode('+919876543210')).rejects.toBeInstanceOf(AuthError)
+    await expect(auth.verifyCode('+919876543210', '123456')).rejects.toBeInstanceOf(AuthError)
     await expect(auth.changePassword('x')).rejects.toBeInstanceOf(AuthError)
   })
 })

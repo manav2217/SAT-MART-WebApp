@@ -17,13 +17,10 @@ export const gu: Record<string, string> = {
   'After hours, start {when}': 'દુકાન બંધ હતી ત્યારે આવ્યો, {when} એ શરૂ કરો',
   All: 'બધા',
   'All categories': 'બધી કેટેગરી',
-  'Already have a login?': 'પહેલેથી લૉગિન છે?',
   'An unpaid online order is cancelled after this long (5 to 120).':
     'આટલા સમયમાં ચુકવણી ન થાય તો ઑનલાઇન ઑર્ડર રદ થાય છે (5 થી 120).',
   'As {role}': '{role} તરીકે',
   'As {role} · valid until {when}': '{role} તરીકે · {when} સુધી માન્ય',
-  "Ask the shop's owner to invite this email address, then come back here:":
-    'દુકાનના માલિકને આ ઇમેઇલ સરનામે આમંત્રણ મોકલવા કહો, પછી અહીં પાછા આવો:',
   'At least 8 characters.': 'ઓછામાં ઓછા 8 અક્ષર.',
   'Awaiting payment': 'ચુકવણી બાકી',
   'Banner added': 'બેનર ઉમેર્યું',
@@ -54,12 +51,9 @@ export const gu: Record<string, string> = {
   'Category added': 'કેટેગરી ઉમેરી',
   'Category deleted': 'કેટેગરી કાઢી નાખી',
   'Category saved': 'કેટેગરી સાચવી',
-  'Change password': 'પાસવર્ડ બદલો',
   'Change picture': 'ફોટો બદલો',
   'Change your name': 'તમારું નામ બદલો',
   'Check again': 'ફરી તપાસો',
-  'Check your email and open the link we sent, then sign in here.':
-    'તમારો ઇમેઇલ જુઓ અને અમે મોકલેલી લિંક ખોલો, પછી અહીં સાઇન ઇન કરો.',
   Close: 'બંધ કરો',
   'Close account menu': 'એકાઉન્ટ મેનુ બંધ કરો',
   'Close menu': 'મેનુ બંધ કરો',
@@ -77,8 +71,6 @@ export const gu: Record<string, string> = {
   'Could not copy. Select the key and copy it by hand.': 'કૉપી ન થયું. કી પસંદ કરીને જાતે કૉપી કરો.',
   'Could not sign in.': 'સાઇન ઇન ન થઈ શક્યું.',
   'Create key': 'કી બનાવો',
-  'Create login': 'લૉગિન બનાવો',
-  'Create your login': 'તમારું લૉગિન બનાવો',
   Customer: 'ગ્રાહક',
   Customers: 'ગ્રાહકો',
   Delete: 'કાઢી નાખો',
@@ -123,9 +115,6 @@ export const gu: Record<string, string> = {
   'Invitation link': 'આમંત્રણ લિંક',
   Invite: 'આમંત્રણ આપો',
   'Invite someone': 'કોઈને આમંત્રણ આપો',
-  'Invite someone by email, then send them the link you get. They sign in with that address and accept.':
-    'ઇમેઇલથી કોઈને આમંત્રણ આપો, પછી મળેલી લિંક તેમને મોકલો. તેઓ એ જ સરનામેથી સાઇન ઇન કરીને સ્વીકારે છે.',
-  'Invited to the staff?': 'સ્ટાફમાં આમંત્રણ મળ્યું છે?',
   "It is shown only this once. Put it in the sync program's settings on the shop computer.":
     'આ ફક્ત એક જ વાર દેખાશે. તેને દુકાનના કમ્પ્યુટર પર સિંક પ્રોગ્રામના સેટિંગ્સમાં મૂકો.',
   'Item added': 'વસ્તુ ઉમેરી',
@@ -169,8 +158,6 @@ export const gu: Record<string, string> = {
   'No banners yet': 'હજી કોઈ બેનર નથી',
   'No categories yet': 'હજી કોઈ કેટેગરી નથી',
   'No category': 'કેટેગરી નથી',
-  'No email is sent. Next you get a link to send them; they sign in with this address.':
-    'કોઈ ઇમેઇલ જતો નથી. હવે તમને તેમને મોકલવા માટે લિંક મળશે; તેઓ આ સરનામેથી સાઇન ઇન કરશે.',
   'No invitations yet': 'હજી કોઈ આમંત્રણ નથી',
   'No items found': 'કોઈ વસ્તુ મળી નહીં',
   'No keys yet': 'હજી કોઈ કી નથી',
@@ -224,7 +211,6 @@ export const gu: Record<string, string> = {
   Paid: 'ચૂકવાઈ ગયું',
   'Paid online': 'ઑનલાઇન ચૂકવાયું',
   Password: 'પાસવર્ડ',
-  'Password changed': 'પાસવર્ડ બદલાયો',
   'Pay at the shop': 'દુકાને ચુકવણી',
   Payment: 'ચુકવણી',
   'Payment received': 'ચુકવણી મળી',
@@ -313,8 +299,6 @@ export const gu: Record<string, string> = {
   "The wide pictures at the top of the app's home screen.":
     'એપની હોમ સ્ક્રીનમાં ઉપર દેખાતા પહોળા ફોટા.',
   'They are created by the first sync, or add one here.': 'પહેલા સિંક વખતે બને છે, અથવા અહીં ઉમેરો.',
-  'They open it, sign in with that address and accept. It is shown only now; if it is lost, invite them again.':
-    'તેઓ તે ખોલીને એ જ સરનામેથી સાઇન ઇન કરે અને સ્વીકારે. આ ફક્ત હમણાં જ દેખાય છે; ખોવાઈ જાય તો ફરી આમંત્રણ આપો.',
   'This item comes from the billing software. Its name, price and stock are changed there; the rest is yours to set.':
     'આ વસ્તુ બિલિંગ સૉફ્ટવેરમાંથી આવે છે. તેનું નામ, કિંમત અને સ્ટોક ત્યાં બદલાય છે; બાકીનું તમે અહીં બદલી શકો છો.',
   'Title (optional)': 'શીર્ષક (મરજિયાત)',
@@ -331,7 +315,6 @@ export const gu: Record<string, string> = {
   'When tapped': 'ટૅપ કરવાથી',
   'Who can use this dashboard, and what they can do.': 'આ ડેશબોર્ડ કોણ વાપરી શકે, અને શું કરી શકે.',
   Worked: 'સફળ',
-  'Wrong email or password.': 'ઇમેઇલ અથવા પાસવર્ડ ખોટો છે.',
   'Your name': 'તમારું નામ',
   'Your session has ended. Please sign in again.': 'તમારું સત્ર પૂરું થયું. કૃપા કરીને ફરી સાઇન ઇન કરો.',
   'a category': 'એક કેટેગરી',
@@ -341,7 +324,6 @@ export const gu: Record<string, string> = {
   'never used': 'ક્યારેય વપરાઈ નથી',
   staff: 'સ્ટાફ',
   'the customer': 'ગ્રાહક',
-  'the email address you signed in with': 'જે ઇમેઇલથી તમે સાઇન ઇન કર્યું છે તે',
   'the system': 'સિસ્ટમ',
   "{amount} was paid for this cancelled order. Give it back from the payment provider's dashboard, then record it here.":
     'આ રદ થયેલા ઑર્ડર માટે {amount} ચૂકવાયા હતા. પેમેન્ટ કંપનીના ડેશબોર્ડમાંથી પાછા આપો, પછી અહીં નોંધો.',
@@ -368,4 +350,41 @@ export const gu: Record<string, string> = {
   'The customer paid twice. The extra {amount} is being refunded.':
     'ગ્રાહકે બે વાર ચુકવણી કરી. વધારાના {amount} પાછા અપાય છે.',
   'Try refund again': 'રિફંડ ફરી પ્રયત્ન કરો',
+  'Forgot password?': 'પાસવર્ડ ભૂલી ગયા?',
+  'Set a new password': 'નવો પાસવર્ડ રાખો',
+  'Save password': 'પાસવર્ડ સાચવો',
+  'Cancel and sign out': 'રદ કરો અને સાઇન આઉટ કરો',
+  'Could not save the password.': 'પાસવર્ડ સાચવી શકાયો નહીં.',
+  'Set password': 'પાસવર્ડ રાખો',
+  'Password saved': 'પાસવર્ડ સચવાયો',
+  'Wrong mobile number or password.': 'મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે.',
+  'That code is wrong or has expired. Ask for a new one.':
+    'એ કોડ ખોટો છે અથવા તેની મુદત પૂરી થઈ ગઈ છે. નવો કોડ મંગાવો.',
+  'Too many codes asked for. Wait a minute, then try again.':
+    'ઘણા બધા કોડ મંગાવ્યા. એક મિનિટ રાહ જુઓ, પછી ફરી પ્રયત્ન કરો.',
+  'The code could not be sent to this number. Try again later.':
+    'આ નંબર પર કોડ મોકલી શકાયો નહીં. થોડી વાર પછી ફરી પ્રયત્ન કરો.',
+  "Ask the shop's owner to invite this mobile number, then come back here:":
+    'દુકાનના માલિકને આ મોબાઇલ નંબરને આમંત્રણ આપવા કહો, પછી અહીં પાછા આવો:',
+  'the number you signed in with': 'તમે જે નંબરથી સાઇન ઇન કર્યું તે',
+  'Type a 10-digit mobile number.': '10 અંકનો મોબાઇલ નંબર લખો.',
+  'Forgot password': 'પાસવર્ડ ભૂલી ગયા',
+  'Sign in with password': 'પાસવર્ડથી સાઇન ઇન કરો',
+  'We will text a code to your number. After signing in, you set a new password.':
+    'અમે તમારા નંબર પર કોડ SMS કરીશું. સાઇન ઇન કર્યા પછી તમે નવો પાસવર્ડ રાખશો.',
+  'Mobile number': 'મોબાઇલ નંબર',
+  'We sent a 6-digit code to {phone}.': '{phone} પર 6 અંકનો કોડ મોકલ્યો છે.',
+  'Change number': 'નંબર બદલો',
+  Code: 'કોડ',
+  'Send code': 'કોડ મોકલો',
+  'Send the code again in {seconds}s': '{seconds} સેકન્ડમાં કોડ ફરી મોકલી શકાશે',
+  'Send the code again': 'કોડ ફરી મોકલો',
+  'Owner or manager? Sign in with password': 'માલિક કે મેનેજર? પાસવર્ડથી સાઇન ઇન કરો',
+  'Sign in with an SMS code': 'SMS કોડથી સાઇન ઇન કરો',
+  'Invite someone by mobile number, then send them the link you get. They sign in with that number and accept.':
+    'કોઈને મોબાઇલ નંબરથી આમંત્રણ આપો, પછી તમને મળતી લિંક તેમને મોકલો. તેઓ એ નંબરથી સાઇન ઇન કરીને સ્વીકારશે.',
+  'They open it, sign in with that number and accept. It is shown only now; if it is lost, invite them again.':
+    'તેઓ તે ખોલે, એ નંબરથી સાઇન ઇન કરે અને સ્વીકારે. આ ફક્ત હમણાં જ દેખાય છે; ખોવાઈ જાય તો ફરી આમંત્રણ આપો.',
+  'Nothing is sent. Next you get a link to send them; they sign in with this number.':
+    'કંઈ મોકલાતું નથી. પછી તમને તેમને મોકલવા માટે લિંક મળશે; તેઓ આ નંબરથી સાઇન ઇન કરશે.',
 }

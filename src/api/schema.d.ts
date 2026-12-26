@@ -870,11 +870,11 @@ export interface paths {
         put?: never;
         /**
          * Invite
-         * @description Offers a role to an email address. No email is sent: send the person the
-         *     `accept_url` (or the `code`). They sign in to the dashboard with that address
-         *     and accept with the code, which is not shown again.
+         * @description Offers a role to a mobile number. Nothing is sent: send the person the
+         *     `accept_url` (or the `code`), for example on WhatsApp. They sign in to the
+         *     dashboard with that number and accept with the code, which is not shown again.
          *
-         *     Inviting the same address again replaces the earlier invitation.
+         *     Inviting the same number again replaces the earlier invitation.
          */
         post: operations["invite_v1_admin_invitations_post"];
         delete?: never;
@@ -909,7 +909,7 @@ export interface paths {
         };
         /**
          * List My Invitations
-         * @description Invitations waiting for the signed-in user's email address.
+         * @description Invitations waiting for the signed-in user's mobile number.
          */
         get: operations["list_my_invitations_v1_me_invitations_get"];
         put?: never;
@@ -1591,8 +1591,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Email */
-            email: string;
+            /** Phone */
+            phone: string;
             role: components["schemas"]["Role"];
             /**
              * Expires At
@@ -1611,8 +1611,8 @@ export interface components {
         };
         /** InvitationIn */
         InvitationIn: {
-            /** Email */
-            email: string;
+            /** Phone */
+            phone: string;
             role: components["schemas"]["Role"];
         };
         /** InvitationOut */
@@ -1622,8 +1622,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Email */
-            email: string;
+            /** Phone */
+            phone: string;
             role: components["schemas"]["Role"];
             /**
              * Expires At

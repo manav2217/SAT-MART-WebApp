@@ -5,6 +5,7 @@ import { api, unwrap } from '../api/client'
 import { useMe, useStaff } from '../app/shop'
 import { when } from '../lib/format'
 import { inviteLink } from '../lib/invite'
+import { indiaMobile, showPhone } from '../lib/phone'
 import { ROLE_HELP, ROLE_LABEL, type Role } from '../lib/roles'
 import {
   Badge,
@@ -105,7 +106,8 @@ export function Staff() {
           <ul className="divide-y divide-line">
             {members.data.map((member) => {
               const self = member.user_id === me.data?.id
-              const name = member.full_name ?? member.email ?? member.phone ?? t('No name yet')
+              const phone = member.phone ? showPhone(member.phone) : null
+              const name = member.full_name ?? phone ?? member.email ?? t('No name yet')
               return (
                 <li key={member.user_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                   <span className="flex size-10 items-center justify-center rounded-full bg-mint font-bold text-evergreen">
@@ -116,9 +118,7 @@ export function Staff() {
                       {name} {self && <span className="text-muted">{t('(you)')}</span>}
                     </span>
                     <span className="block truncate text-xs text-muted">
-                      {[member.full_name ? member.email : null, member.phone]
-                        .filter(Boolean)
-                        .join(' · ')}
+                      {member.full_name ? phone : null}
                     </span>
                   </span>
                   {manage && !self ? (
@@ -180,7 +180,7 @@ export function Staff() {
             ) : invitations.data.length === 0 ? (
               <Empty title={t('Nobody is waiting')}>
                 {t(
-                  'Invite someone by email, then send them the link you get. They sign in with that address and accept.',
+                  'Invite someone by mobile number, then send them the link you get. They sign in with that number and accept.',
                 )}
               </Empty>
             ) : (
@@ -188,7 +188,9 @@ export function Staff() {
                 {invitations.data.map((invitation) => (
                   <li key={invitation.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{invitation.email}</span>
+                      <span className="block truncate font-medium">
+                        {showPhone(invitation.phone)}
+                      </span>
                       <span className="block text-xs text-muted">
                         {t('As {role} · valid until {when}', {
                           role: t(ROLE_LABEL[invitation.role]),
@@ -217,19 +219,20 @@ export function Staff() {
 function InviteDialog({ onClose }: { onClose: () => void }) {
   const toast = useToast()
   const queryClient = useQueryClient()
-  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const [role, setRole] = useState<Role>('staff')
-  const [sent, setSent] = useState<{ email: string; link: string } | null>(null)
+  const [sent, setSent] = useState<{ phone: string; link: string } | null>(null)
+  const mobile = indiaMobile(phone)
   const invite = useMutation({
     mutationFn: () =>
       unwrap(
         api.POST('/v1/admin/invitations', {
-          body: { email: email.trim(), role },
+          body: { phone: mobile ?? phone, role },
         }),
       ),
     onSuccess: async (invitation) => {
       await queryClient.invalidateQueries({ queryKey: ['shop', 'invitations'] })
-      setSent({ email: invitation.email, link: inviteLink(invitation.code, invitation.accept_url) })
+      setSent({ phone: invitation.phone, link: inviteLink(invitation.code, invitation.accept_url) })
     },
     onError: toast.failed,
   })
@@ -239,9 +242,9 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
         <div className="space-y-4">
           <p>
             {t('Send this link to this person, for example on WhatsApp:')}{' '}
-            <strong>{sent.email}</strong>.{' '}
+            <strong>{showPhone(sent.phone)}</strong>.{' '}
             {t(
-              'They open it, sign in with that address and accept. It is shown only now; if it is lost, invite them again.',
+              'They open it, sign in with that number and accept. It is shown only now; if it is lost, invite them again.',
             )}
           </p>
           <TextField
@@ -275,18 +278,21 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
         className="space-y-4"
         onSubmit={(event: SyntheticEvent) => {
           event.preventDefault()
-          invite.mutate()
+          if (mobile) invite.mutate()
         }}
       >
         <TextField
-          label={t('Email')}
-          type="email"
+          label={t('Mobile number')}
+          type="tel"
+          inputMode="tel"
+          placeholder="98765 43210"
           required
+          error={phone.trim() && !mobile ? t('Type a 10-digit mobile number.') : null}
           hint={t(
-            'No email is sent. Next you get a link to send them; they sign in with this address.',
+            'Nothing is sent. Next you get a link to send them; they sign in with this number.',
           )}
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
         />
         <SelectField
           label={t('Role')}

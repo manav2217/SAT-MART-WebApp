@@ -9,7 +9,8 @@ const SECRET = process.env.LOCAL_JWT_SECRET ?? 'local-development-secret-not-use
 const BACKEND = process.env.BACKEND_DIR ?? path.resolve(import.meta.dirname, '../../backend')
 
 /** A token the local API accepts (see backend/docker-compose.yml). */
-export function token(subject: string, email?: string): string {
+/** `mobile`: ten digits, put in the token the way Supabase writes it (91…). */
+export function token(subject: string, mobile?: string): string {
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
   const now = Math.floor(Date.now() / 1000)
   const body = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({
@@ -17,7 +18,7 @@ export function token(subject: string, email?: string): string {
     aud: 'authenticated',
     iat: now,
     exp: now + 3600,
-    ...(email ? { email } : {}),
+    ...(mobile ? { phone: `91${mobile}` } : {}),
   })}`
   return `${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`
 }
@@ -95,20 +96,25 @@ export async function newShop(): Promise<Shop> {
   return { owner, admin, items }
 }
 
-/** Adds a staff member the way a real one joins: invited by email, then accepts. */
+/** A made-up mobile number nobody else in the test run has. */
+export function newMobile(): string {
+  return `9${String(Date.now()).slice(-6)}${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`
+}
+
+/** Adds a staff member the way a real one joins: invited by mobile number, then accepts. */
 export async function addStaff(
   shop: Shop,
   role: string,
 ): Promise<{ subject: string; jwt: string }> {
   const subject = `${role}-${randomUUID().slice(0, 8)}`
-  const email = `${subject}@example.in`
+  const mobile = newMobile()
   const { id, code } = await call<{ id: string; code: string }>(
     shop.owner,
     'POST',
     `${shop.admin}/invitations`,
-    { email, role },
+    { phone: mobile, role },
   )
-  const jwt = token(subject, email)
+  const jwt = token(subject, mobile)
   await call(jwt, 'POST', `/v1/me/invitations/${id}/accept`, { code })
   return { subject, jwt }
 }

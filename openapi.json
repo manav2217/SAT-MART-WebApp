@@ -2835,7 +2835,7 @@
           "shop"
         ],
         "summary": "Invite",
-        "description": "Offers a role to an email address. No email is sent: send the person the\n`accept_url` (or the `code`). They sign in to the dashboard with that address\nand accept with the code, which is not shown again.\n\nInviting the same address again replaces the earlier invitation.",
+        "description": "Offers a role to a mobile number. Nothing is sent: send the person the\n`accept_url` (or the `code`), for example on WhatsApp. They sign in to the\ndashboard with that number and accept with the code, which is not shown again.\n\nInviting the same number again replaces the earlier invitation.",
         "operationId": "invite_v1_admin_invitations_post",
         "requestBody": {
           "content": {
@@ -2923,7 +2923,7 @@
           "shop"
         ],
         "summary": "List My Invitations",
-        "description": "Invitations waiting for the signed-in user's email address.",
+        "description": "Invitations waiting for the signed-in user's mobile number.",
         "operationId": "list_my_invitations_v1_me_invitations_get",
         "responses": {
           "200": {
@@ -4990,9 +4990,9 @@
             "format": "uuid",
             "title": "Id"
           },
-          "email": {
+          "phone": {
             "type": "string",
-            "title": "Email"
+            "title": "Phone"
           },
           "role": {
             "$ref": "#/components/schemas/Role"
@@ -5026,7 +5026,7 @@
         "type": "object",
         "required": [
           "id",
-          "email",
+          "phone",
           "role",
           "expires_at",
           "created_at",
@@ -5037,11 +5037,10 @@
       },
       "InvitationIn": {
         "properties": {
-          "email": {
+          "phone": {
             "type": "string",
-            "maxLength": 320,
-            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
-            "title": "Email"
+            "maxLength": 20,
+            "title": "Phone"
           },
           "role": {
             "$ref": "#/components/schemas/Role"
@@ -5049,7 +5048,7 @@
         },
         "type": "object",
         "required": [
-          "email",
+          "phone",
           "role"
         ],
         "title": "InvitationIn"
@@ -5061,9 +5060,9 @@
             "format": "uuid",
             "title": "Id"
           },
-          "email": {
+          "phone": {
             "type": "string",
-            "title": "Email"
+            "title": "Phone"
           },
           "role": {
             "$ref": "#/components/schemas/Role"
@@ -5082,7 +5081,7 @@
         "type": "object",
         "required": [
           "id",
-          "email",
+          "phone",
           "role",
           "expires_at",
           "created_at"

@@ -5,6 +5,7 @@ import { api, unwrap } from '../api/client'
 import { useMe, useStaffRole } from '../app/shop'
 import { useAuth } from '../auth/context'
 import { t } from '../i18n'
+import { showPhone } from '../lib/phone'
 import { LanguageSwitch } from '../ui/LanguageSwitch'
 import { forgetInviteCode, savedInviteCode } from '../lib/invite'
 import { ROLE_LABEL } from '../lib/roles'
@@ -65,8 +66,10 @@ function Invitations() {
           </div>
         ) : invitations.data.length === 0 ? (
           <Empty title={t('No invitations yet')}>
-            {t("Ask the shop's owner to invite this email address, then come back here:")}{' '}
-            <strong>{me.data?.email ?? t('the email address you signed in with')}</strong>
+            {t("Ask the shop's owner to invite this mobile number, then come back here:")}{' '}
+            <strong>
+              {me.data?.phone ? showPhone(me.data.phone) : t('the number you signed in with')}
+            </strong>
           </Empty>
         ) : (
           <>

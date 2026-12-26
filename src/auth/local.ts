@@ -1,6 +1,7 @@
 import { AuthError, type AuthClient } from './types'
 
 const KEY = 'satmart.dev-token'
+const notHere = () => Promise.reject(new AuthError('Not available with development sign-in.'))
 
 /**
  * Development only: "signs in" with a token made by `npm run dev:token`, for
@@ -19,7 +20,7 @@ export function localAuth(storage: Storage = localStorage): AuthClient {
       listener(storage.getItem(KEY) !== null)
       return () => listeners.delete(listener)
     },
-    signIn(_email, token) {
+    signIn(_phone, token) {
       if (token.split('.').length !== 3) {
         return Promise.reject(new AuthError('Paste a token from `npm run dev:token`.'))
       }
@@ -27,8 +28,10 @@ export function localAuth(storage: Storage = localStorage): AuthClient {
       tell()
       return Promise.resolve()
     },
-    signUp: () => Promise.reject(new AuthError('Not available with development sign-in.')),
-    changePassword: () => Promise.reject(new AuthError('Not available with development sign-in.')),
+    sendCode: notHere,
+    verifyCode: notHere,
+    changePassword: notHere,
+    isRecovering: () => false,
     signOut() {
       storage.removeItem(KEY)
       tell()

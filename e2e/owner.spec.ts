@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addStaff, call, newShop, placeOrder, signIn, token, type Shop } from './support'
+import { addStaff, call, newMobile, newShop, placeOrder, signIn, token, type Shop } from './support'
 
 let shop: Shop
 
@@ -174,24 +174,26 @@ test('the owner invites someone, who joins; then changes their role and removes 
   page,
   browser,
 }) => {
-  const email = `kiran-${Date.now()}@example.in`
+  const mobile = newMobile()
+  // How the dashboard shows it: +91 98765 43210.
+  const shown = `+91 ${mobile.slice(0, 5)} ${mobile.slice(5)}`
   await signIn(page, shop.owner)
   await page.getByRole('link', { name: 'Staff' }).click()
   await page.getByRole('button', { name: 'Invite' }).click()
-  await page.getByRole('dialog').getByLabel('Email').fill(email)
+  await page.getByRole('dialog').getByLabel('Mobile number').fill(mobile)
   await page.getByRole('dialog').getByLabel('Role').selectOption('delivery')
   await page.getByRole('dialog').getByRole('button', { name: 'Invite' }).click()
   // The link to send is shown once.
   const link = await page.getByRole('dialog').getByLabel('Invitation link').inputValue()
   expect(link).toMatch(/\/\?invite=[\w-]+$/)
   await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
-  await expect(page.getByText(email, { exact: true })).toBeVisible()
+  await expect(page.getByText(shown, { exact: true })).toBeVisible()
 
   // The invited person, in their own browser: they open the link, then sign in.
   const theirs = await browser.newContext()
   const kiran = await theirs.newPage()
   await kiran.goto(link)
-  await signIn(kiran, token(`kiran-${Date.now()}`, email))
+  await signIn(kiran, token(`kiran-${Date.now()}`, mobile))
   await expect(kiran.getByRole('heading', { name: 'Join the staff' })).toBeVisible()
   await expect(kiran.getByLabel('Invitation code')).not.toHaveValue('')
   await kiran.getByRole('button', { name: 'Accept' }).click()
@@ -199,14 +201,14 @@ test('the owner invites someone, who joins; then changes their role and removes 
   await theirs.close()
 
   await page.reload()
-  const member = page.getByRole('listitem').filter({ hasText: email })
+  const member = page.getByRole('listitem').filter({ hasText: shown })
   await expect(member.getByLabel(/Role of/)).toHaveValue('delivery')
   await member.getByLabel(/Role of/).selectOption('staff')
   await expect(page.getByRole('status').filter({ hasText: 'Role changed to Staff' })).toBeVisible()
 
   page.once('dialog', (dialog) => void dialog.accept())
   await member.getByRole('button', { name: 'Remove' }).click()
-  await expect(page.getByText(email, { exact: true })).toHaveCount(0)
+  await expect(page.getByText(shown, { exact: true })).toHaveCount(0)
   // The owner cannot change or remove themself.
   const me = page.getByRole('listitem').filter({ hasText: '(you)' })
   await expect(me.getByRole('button', { name: 'Remove' })).toHaveCount(0)

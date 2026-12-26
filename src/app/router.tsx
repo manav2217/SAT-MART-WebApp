@@ -15,6 +15,7 @@ import { Deliveries } from '../screens/Deliveries'
 import { Home } from '../screens/Home'
 import { Items } from '../screens/Items'
 import { Login } from '../screens/Login'
+import { NewPassword } from '../screens/NewPassword'
 import { Orders } from '../screens/Orders'
 import { Overview } from '../screens/Overview'
 import { Settings } from '../screens/Settings'
@@ -26,7 +27,7 @@ import { t } from '../i18n'
 
 /** Everything except the sign-in page needs a signed-in person, and the other way round. */
 function Root() {
-  const { signedIn } = useAuth()
+  const { signedIn, recovering } = useAuth()
   const queryClient = useQueryClient()
   // What is on screen right now, not where a redirect in progress is heading:
   // otherwise a page could show for a moment to someone it is not for.
@@ -39,6 +40,8 @@ function Root() {
   }, [signedIn, queryClient])
 
   if (signedIn === null) return <Spinner />
+  // Signed in with a code because the password was forgotten: a new one first.
+  if (signedIn && recovering) return <NewPassword />
   if (!signedIn && !onLogin) return <Navigate to="/login" replace />
   if (signedIn && onLogin) return <Navigate to="/" replace />
   return <Outlet />

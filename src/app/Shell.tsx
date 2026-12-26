@@ -22,6 +22,7 @@ import { msg, t } from '../i18n'
 import { ROLE_LABEL, type Ability } from '../lib/roles'
 import { NotificationsButton } from '../screens/NotificationsButton'
 import { Button, Dialog, DialogActions, ErrorNote, Spinner, TextField } from '../ui/kit'
+import { showPhone } from '../lib/phone'
 import { LanguageSwitch } from '../ui/LanguageSwitch'
 import { useToast } from '../ui/toast'
 import { LIVE, StaffContext, staffFrom, useMe, useStaff, useStaffRole } from './shop'
@@ -158,7 +159,8 @@ function Account() {
   const me = useMe()
   const [open, setOpen] = useState(false)
   const [dialog, setDialog] = useState<'name' | 'password' | null>(null)
-  const who = me.data?.full_name ?? me.data?.email ?? me.data?.phone ?? ''
+  const who =
+    me.data?.full_name ?? (me.data?.phone ? showPhone(me.data.phone) : null) ?? me.data?.email ?? ''
 
   return (
     <div className="relative">
@@ -187,8 +189,9 @@ function Account() {
             {(
               [
                 [t('Change your name'), () => setDialog('name')],
-                ...(auth.kind === 'supabase'
-                  ? ([[t('Change password'), () => setDialog('password')]] as const)
+                // Owners and managers may sign in with a password; staff use SMS codes.
+                ...(auth.kind === 'supabase' && (staff.role === 'owner' || staff.role === 'manager')
+                  ? ([[t('Set password'), () => setDialog('password')]] as const)
                   : []),
                 [t('Sign out'), () => void auth.signOut()],
               ] as const
@@ -264,13 +267,13 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
   const save = useMutation({
     mutationFn: () => auth.changePassword(password),
     onSuccess: () => {
-      toast.done(t('Password changed'))
+      toast.done(t('Password saved'))
       onClose()
     },
     onError: toast.failed,
   })
   return (
-    <Dialog title={t('Change password')} onClose={onClose}>
+    <Dialog title={t('Set password')} onClose={onClose}>
       <form
         className="space-y-3"
         onSubmit={(event: SyntheticEvent) => {
@@ -299,7 +302,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
         <DialogActions>
           <Button onClick={onClose}>{t('Cancel')}</Button>
           <Button type="submit" variant="primary" busy={save.isPending} disabled={mismatch}>
-            {t('Change password')}
+            {t('Save password')}
           </Button>
         </DialogActions>
       </form>

@@ -49,8 +49,11 @@ Supabase project is needed for development. It works only against the local API
 (the token is signed with the secret in `backend/docker-compose.yml`) and a
 production build refuses to start with it.
 
-To sign in as someone else, invite their email on the Staff page, then
-`npm run dev:token -- <any-name> <that-email>`.
+To sign in as someone else, invite their mobile number on the Staff page, then
+`npm run dev:token -- <any-name> <that-number>`.
+
+In production everyone signs in with their mobile number and an SMS code.
+Owners and managers can also set a password from the menu and sign in with it.
 
 ## Configuration
 

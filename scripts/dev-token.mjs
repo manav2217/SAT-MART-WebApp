@@ -1,12 +1,13 @@
 // Makes a login token the LOCAL API accepts (backend/docker-compose.yml signs
 // with this fixed development secret). Useless against any real deployment.
-//   npm run dev:token -- <user> [email]
+//   npm run dev:token -- <user> [mobile number]
+// The number is what staff invitations match, e.g. 9876543210.
 import { createHmac } from 'node:crypto'
 
 const SECRET = process.env.LOCAL_JWT_SECRET ?? 'local-development-secret-not-used-anywhere-else'
-const [subject, email] = process.argv.slice(2)
+const [subject, mobile] = process.argv.slice(2)
 if (!subject) {
-  console.error('usage: npm run dev:token -- <user> [email]')
+  console.error('usage: npm run dev:token -- <user> [mobile number]')
   process.exit(1)
 }
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url')
@@ -16,6 +17,7 @@ const body = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({
   aud: 'authenticated',
   iat: now,
   exp: now + 12 * 3600,
-  ...(email ? { email } : {}),
+  // Supabase writes the number as 919876543210.
+  ...(mobile ? { phone: `91${mobile.replace(/\D/g, '').slice(-10)}` } : {}),
 })}`
 console.log(`${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`)
