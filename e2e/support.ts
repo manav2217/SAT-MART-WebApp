@@ -161,7 +161,7 @@ export async function setStatus(shop: Shop, orderId: string, ...statuses: string
 /** Signs in through the sign-in page, as a person would. */
 export async function signIn(page: Page, who: string, email?: string): Promise<void> {
   await page.goto('/')
-  await page.getByLabel('Development token').fill(who.includes('.') ? who : token(who, email))
+  await page.getByLabel('Test token').fill(who.includes('.') ? who : token(who, email))
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).not.toHaveURL(/login/)
 }

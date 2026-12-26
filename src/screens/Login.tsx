@@ -17,7 +17,7 @@ const RESEND_AFTER = 60
 
 export function Login() {
   const { auth } = useAuth()
-  if (auth.kind === 'local') return <DevLogin />
+  if (auth.kind === 'test') return <TestLogin />
   return <PhoneLogin />
 }
 
@@ -179,8 +179,8 @@ function PhoneLogin() {
   )
 }
 
-/** Local development: a token from `npm run dev:token` instead of a real login. */
-function DevLogin() {
+/** Automated browser tests only: a token instead of an SMS code. */
+function TestLogin() {
   const { auth } = useAuth()
   const [token, setToken] = useState('')
   const [busy, setBusy] = useState(false)
@@ -203,10 +203,10 @@ function DevLogin() {
     <Frame title={t('Shop dashboard')}>
       <form onSubmit={submit} className="mt-6 space-y-3">
         <TextField
-          label="Development token"
+          label="Test token"
           type="password"
           required
-          hint="From `npm run dev:token -- <user>`. Local development only."
+          hint="Automated browser tests only."
           value={token}
           onChange={(event) => setToken(event.target.value)}
         />

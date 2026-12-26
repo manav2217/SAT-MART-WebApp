@@ -2,7 +2,8 @@
 
 const env = import.meta.env
 
-export type AuthMode = 'supabase' | 'local'
+/** `test`: only the automated browser tests (playwright.config.ts) use it. */
+export type AuthMode = 'supabase' | 'test'
 
 export const config = {
   /** Empty: same origin, which the dev server passes on to the local API. */

@@ -1,6 +1,6 @@
 /** Sign-in, kept behind one interface so the provider can be swapped. */
 export interface AuthClient {
-  readonly kind: 'supabase' | 'local'
+  readonly kind: 'supabase' | 'test'
   /** The current access token, refreshed if needed. Null when signed out. */
   getToken(): Promise<string | null>
   /** Calls back now and whenever someone signs in or out. Returns "stop". */

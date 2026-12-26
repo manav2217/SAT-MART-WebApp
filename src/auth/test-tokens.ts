@@ -1,19 +1,19 @@
 import { AuthError, type AuthClient } from './types'
 
-const KEY = 'satmart.dev-token'
-const notHere = () => Promise.reject(new AuthError('Not available with development sign-in.'))
+const KEY = 'satmart.test-token'
+const notHere = () => Promise.reject(new AuthError('Not available in the browser tests.'))
 
 /**
- * Development only: "signs in" with a token made by `npm run dev:token`, for
- * working against the local API without a Supabase project. The token goes in
- * the password field. Never part of a production build (see `auth/index.ts`).
+ * Automated browser tests only (VITE_AUTH_MODE=test): "signs in" with a token
+ * the tests make (e2e/support.ts), as nobody can receive SMS codes there.
+ * Never in `npm run dev` or a build (see `auth/index.ts`, vite.config.ts).
  */
-export function localAuth(storage: Storage = localStorage): AuthClient {
+export function testAuth(storage: Storage = localStorage): AuthClient {
   const listeners = new Set<(signedIn: boolean) => void>()
   const tell = () => listeners.forEach((listener) => listener(storage.getItem(KEY) !== null))
 
   return {
-    kind: 'local',
+    kind: 'test',
     getToken: () => Promise.resolve(storage.getItem(KEY)),
     subscribe(listener) {
       listeners.add(listener)
@@ -22,7 +22,7 @@ export function localAuth(storage: Storage = localStorage): AuthClient {
     },
     signIn(_phone, token) {
       if (token.split('.').length !== 3) {
-        return Promise.reject(new AuthError('Paste a token from `npm run dev:token`.'))
+        return Promise.reject(new AuthError('Paste a test token.'))
       }
       storage.setItem(KEY, token.trim())
       tell()

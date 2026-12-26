@@ -16,8 +16,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "e2e": "playwright test",
-    "api:types": "openapi-typescript openapi.json -o src/api/schema.d.ts",
-    "dev:token": "node scripts/dev-token.mjs"
+    "api:types": "openapi-typescript openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -11,11 +11,10 @@ import { contentSecurityPolicy, withCsp } from './src/lib/csp.ts'
 const localApi = process.env.LOCAL_API_URL ?? 'http://localhost:8000'
 
 export default defineConfig(({ command, mode }) => {
-  // The development sign-in takes any token it is given. A production build
-  // with it (say from a forgotten .env.local) must not be possible.
+  // The browser tests' sign-in takes any token it is given. No build may have it.
   const env = { ...loadEnv(mode, process.cwd(), 'VITE_'), ...process.env }
-  if (command === 'build' && mode === 'production' && env.VITE_AUTH_MODE === 'local') {
-    throw new Error('VITE_AUTH_MODE=local is for development only; a production build refuses it.')
+  if (command === 'build' && env.VITE_AUTH_MODE === 'test') {
+    throw new Error('VITE_AUTH_MODE=test is for the browser tests only; a build refuses it.')
   }
   return { ...config, plugins: [...config.plugins, csp(env)] }
 })

@@ -13,47 +13,42 @@ API reference: Swagger on the local API, http://localhost:8000/docs.
 
 ## Run locally
 
-You need Node 22 (`nvm use`) and Docker.
+You need Node 22 (`nvm use`), Docker, and a **test** Supabase project with
+phone sign-in (not the production one). Sign-in works exactly as in
+production: mobile number and SMS code. Supabase's test phone numbers
+(Authentication > Providers > Phone) give a fixed code with no SMS sent.
 
-1. Start the API, in the `backend` repository:
+1. Start the API, in the `backend` repository, as its README says (it needs
+   the same test Supabase project).
 
-   ```bash
-   docker compose up -d --build
+2. In this repository, make a file named `.env.local` (never committed) with
+   your test project's values, from Supabase > Project Settings > API:
+
+   ```
+   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=<the publishable key, sb_publishable_...>
    ```
 
-2. Name the shop and make `owner-1` its owner (once; safe to run again):
-
-   ```bash
-   docker compose exec api python -m app.cli setup-shop --name "SAT MART" --owner-subject owner-1
-   ```
-
-3. Start the dashboard, in this repository:
+3. Start the dashboard:
 
    ```bash
    npm install
    ```
 
    ```bash
-   VITE_AUTH_MODE=local npm run dev
+   npm run dev
    ```
 
-4. Make a sign-in token for the owner and paste it into the sign-in page at
-   <http://localhost:5173>:
+4. Open <http://localhost:5173> and sign in with your number. The first time,
+   make yourself the owner (backend README, "Run locally"); after that, invite
+   others by number on the Staff page.
 
-   ```bash
-   npm run dev:token -- owner-1
-   ```
+Everyone signs in with their mobile number and an SMS code. Owners and
+managers can also set a password from the menu and sign in with it.
 
-`VITE_AUTH_MODE=local` replaces Supabase sign-in with that pasted token, so no
-Supabase project is needed for development. It works only against the local API
-(the token is signed with the secret in `backend/docker-compose.yml`) and a
-production build refuses to start with it.
-
-To sign in as someone else, invite their mobile number on the Staff page, then
-`npm run dev:token -- <any-name> <that-number>`.
-
-In production everyone signs in with their mobile number and an SMS code.
-Owners and managers can also set a password from the menu and sign in with it.
+The automated browser tests (`npm run e2e`) cannot receive SMS codes, so they
+alone sign in with test tokens (`VITE_AUTH_MODE=test`), against an API started
+with the backend's `docker-compose.test.yml`. No build accepts that mode.
 
 ## Configuration
 
@@ -62,9 +57,9 @@ Read at build time. Set them in the shell or the host's build settings.
 | Variable                        | Needed        | What it is                                                                                                                                      |
 | ------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_API_URL`                  | in production | Address of the API, e.g. `https://api.example.in`. Empty in development: the dev server passes `/v1` and `/media` on to `http://localhost:8000` |
-| `VITE_SUPABASE_URL`             | in production | The Supabase project's address                                                                                                                  |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | in production | The project's publishable (anon) key. Public by design; never the service key                                                                   |
-| `VITE_AUTH_MODE`                | no            | `supabase` (default) or `local` (development only)                                                                                              |
+| `VITE_SUPABASE_URL`             | always        | The Supabase project's address (a test project locally)                                                                                         |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | always        | The project's publishable (anon) key. Public by design; never the service key                                                                   |
+| `VITE_AUTH_MODE`                | no            | `supabase` (default). `test` only for the automated browser tests                                                                               |
 | `VITE_APP_VERSION`              | no            | Not used yet (the dashboard does not send error reports)                                                                                        |
 | `LOCAL_API_URL`                 | no            | Where the dev server finds the local API. Default `http://localhost:8000`                                                                       |
 

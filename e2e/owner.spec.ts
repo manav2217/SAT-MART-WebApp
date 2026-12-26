@@ -20,7 +20,7 @@ test('someone who is not signed in is sent to the sign-in page', async ({ page }
   // Nothing was asked of the API without a login.
   expect(requests).toEqual([])
 
-  await page.getByLabel('Development token').fill('not-a-token')
+  await page.getByLabel('Test token').fill('not-a-token')
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('alert')).toContainText('Paste a token')
 })

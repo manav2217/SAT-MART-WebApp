@@ -1,8 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * Browser tests against the real local API (backend: `docker compose up`).
- * Nothing here talks to Supabase or any deployed system.
+ * Browser tests against the real local API, started with the backend's
+ * docker-compose.test.yml (which accepts test tokens; nobody can receive SMS
+ * codes here). Nothing here talks to Supabase or any deployed system.
  */
 export default defineConfig({
   testDir: './e2e',
@@ -19,8 +20,10 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'npm run dev',
-    env: { VITE_AUTH_MODE: 'local' },
+    // Signs in with test tokens instead of SMS codes. Only these tests do.
+    env: { VITE_AUTH_MODE: 'test' },
     url: 'http://localhost:5173',
-    reuseExistingServer: true,
+    // A dashboard already running (with phone sign-in) would not take test tokens.
+    reuseExistingServer: false,
   },
 })

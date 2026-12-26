@@ -123,9 +123,9 @@ describe('signing in', () => {
     expect(screen.queryByLabelText('Code')).not.toBeInTheDocument()
   })
 
-  it('uses a development token locally', () => {
-    show(<Login />, 'local')
-    expect(screen.getByLabelText('Development token')).toBeInTheDocument()
+  it('takes a token only in the automated browser tests', () => {
+    show(<Login />, 'test')
+    expect(screen.getByLabelText('Test token')).toBeInTheDocument()
     expect(screen.queryByLabelText('Mobile number')).not.toBeInTheDocument()
   })
 })
