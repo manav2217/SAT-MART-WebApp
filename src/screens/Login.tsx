@@ -179,7 +179,7 @@ function PhoneLogin() {
   )
 }
 
-/** Automated browser tests only: a token instead of an SMS code. */
+/** Local testing and the browser tests only: a token instead of an SMS code. */
 function TestLogin() {
   const { auth } = useAuth()
   const [token, setToken] = useState('')
@@ -206,7 +206,7 @@ function TestLogin() {
           label="Test token"
           type="password"
           required
-          hint="Automated browser tests only."
+          hint="Local testing only: npm run dev:token -- <user>"
           value={token}
           onChange={(event) => setToken(event.target.value)}
         />

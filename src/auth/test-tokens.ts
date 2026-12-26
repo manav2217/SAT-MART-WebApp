@@ -4,7 +4,7 @@ const KEY = 'satmart.test-token'
 const notHere = () => Promise.reject(new AuthError('Not available in the browser tests.'))
 
 /**
- * Automated browser tests only (VITE_AUTH_MODE=test): "signs in" with a token
+ * Local testing and the browser tests only (VITE_AUTH_MODE=test): "signs in" with a token
  * the tests make (e2e/support.ts), as nobody can receive SMS codes there.
  * Never in `npm run dev` or a build (see `auth/index.ts`, vite.config.ts).
  */

@@ -46,9 +46,28 @@ production: mobile number and SMS code. Supabase's test phone numbers
 Everyone signs in with their mobile number and an SMS code. Owners and
 managers can also set a password from the menu and sign in with it.
 
-The automated browser tests (`npm run e2e`) cannot receive SMS codes, so they
-alone sign in with test tokens (`VITE_AUTH_MODE=test`), against an API started
-with the backend's `docker-compose.test.yml`. No build accepts that mode.
+### Without Supabase: test tokens
+
+To try everything except the sign-in screens with no Supabase project, sign in
+with a test token instead, as the automated browser tests (`npm run e2e`) do:
+
+```bash
+cd ../backend && docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build
+```
+
+```bash
+npm run dev:test
+```
+
+```bash
+npm run dev:token -- <user> [mobile number]
+```
+
+Paste the printed token into the "Test token" box. The user becomes owner
+with the backend's `setup-shop --owner-subject <user>`; the mobile number is
+what staff invitations match. Only `npm run dev:test` asks for a token and
+only an API started with `docker-compose.test.yml` accepts one: no build
+accepts that mode, so it can never reach the live dashboard.
 
 ## Configuration
 
@@ -59,7 +78,7 @@ Read at build time. Set them in the shell or the host's build settings.
 | `VITE_API_URL`                  | in production | Address of the API, e.g. `https://api.example.in`. Empty in development: the dev server passes `/v1` and `/media` on to `http://localhost:8000` |
 | `VITE_SUPABASE_URL`             | always        | The Supabase project's address (a test project locally)                                                                                         |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | always        | The project's publishable (anon) key. Public by design; never the service key                                                                   |
-| `VITE_AUTH_MODE`                | no            | `supabase` (default). `test` only for the automated browser tests                                                                               |
+| `VITE_AUTH_MODE`                | no            | `supabase` (default). `test`: test tokens, local only (`npm run dev:test`)                                                                      |
 | `VITE_APP_VERSION`              | no            | Not used yet (the dashboard does not send error reports)                                                                                        |
 | `LOCAL_API_URL`                 | no            | Where the dev server finds the local API. Default `http://localhost:8000`                                                                       |
 

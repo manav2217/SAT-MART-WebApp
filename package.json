@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:test": "VITE_AUTH_MODE=test vite",
+    "dev:token": "node scripts/dev-token.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
